@@ -1,0 +1,307 @@
+
+/* PREMIUM DASHBOARD LAYOUT */
+
+.dashboard-shell {
+  min-height: 100vh;
+  display: flex;
+  background: #090D14;
+  color: #F4F7FC;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 255px;
+  min-width: 255px;
+  background: #0D131D;
+  border-right: 1px solid #283447;
+  padding: 28px 17px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #F4F7FC;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0 7px 45px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  color: #101827;
+  background: #B9D7FF;
+}
+
+.brand-accent {
+  color: #8FB9EA;
+}
+
+.sidebar-label {
+  color: #69788D;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 13px;
+  border-radius: 9px;
+  color: #9AA9BD;
+  font-size: 13px;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.nav-item:hover {
+  background: #182435;
+  color: #FFFFFF;
+}
+
+.nav-item.active {
+  background: #1B2B40;
+  color: #C6E0FF;
+  border: 1px solid #314C6C;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #8291A5;
+  font-size: 11px;
+  padding: 13px 10px;
+  border-top: 1px solid #283447;
+  margin-bottom: 10px;
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  background: #42C98A;
+  border-radius: 50%;
+}
+
+.logout-link {
+  color: #C08B83;
+}
+
+/* MAIN AREA */
+
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 76px;
+  padding: 0 35px;
+  border-bottom: 1px solid #283447;
+  background: #0D131D;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.breadcrumb {
+  color: #8291A5;
+  font-size: 12px;
+}
+
+.breadcrumb span {
+  padding: 0 9px;
+  color: #4C5A6E;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.icon-button {
+  width: 37px;
+  height: 37px;
+  border: 1px solid #283447;
+  border-radius: 9px;
+  background: #141D2A;
+  color: #B7C5D8;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: white;
+  border-color: #6F9FD8;
+}
+
+.profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 15px;
+  border-left: 1px solid #283447;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #263B55;
+  color: #C6E0FF;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-info strong {
+  font-size: 12px;
+  color: #E7EDF6;
+}
+
+.profile-info span {
+  font-size: 10px;
+  color: #8291A5;
+}
+
+/* CONTENT */
+
+.dashboard-content {
+  padding: 35px;
+  max-width: 1600px;
+  margin: auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #80A9D6;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.page-heading h1 {
+  font-size: clamp(25px, 3vw, 34px);
+  color: #F4F7FC;
+  letter-spacing: -0.8px;
+}
+
+.page-heading p {
+  color: #8C9AAF;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+/* MOBILE */
+
+.mobile-menu {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: white;
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+
+  .dashboard-content {
+    padding: 24px;
+  }
+
+  .topbar {
+    padding: 0 22px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+  }
+
+  .brand {
+    margin: 0 5px 15px;
+  }
+
+  .sidebar-label,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .topbar {
+    height: 62px;
+    padding: 0 15px;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .breadcrumb,
+  .profile-info {
+    display: none;
+  }
+
+  .dashboard-content {
+    padding: 20px 15px;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+}

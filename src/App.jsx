@@ -1,0 +1,38 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import OwnerDashboard from "./pages/OwnerDashboard";
+import Vehicles from "./pages/Vehicles";
+import AddVehicle from "./pages/AddVehicle";
+import Services from "./pages/Services";
+import Booking from "./pages/Booking";
+import Emergency from "./pages/Emergency";
+import MechanicDashboard from "./pages/MechanicDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+        <Route path="/vehicles" element={<Vehicles />} />
+        <Route path="/add-vehicle" element={<AddVehicle />} />
+
+        <Route path="/services" element={<Services />} />
+        <Route path="/booking" element={<Booking />} />
+        <Route path="/emergency" element={<Emergency />} />
+
+        <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

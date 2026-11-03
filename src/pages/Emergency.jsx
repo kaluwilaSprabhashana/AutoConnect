@@ -1,0 +1,449 @@
+
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  CarFront,
+  ArrowLeft,
+  ArrowRight,
+  MapPin,
+  Phone,
+  AlertTriangle,
+  LifeBuoy,
+  Clock,
+  ShieldCheck,
+  CheckCircle,
+  Wrench,
+  Navigation
+} from "lucide-react";
+
+import {
+  addDoc,
+  collection,
+  serverTimestamp
+} from "firebase/firestore";
+
+import { auth, db } from "../firebase/config";
+import "./Emergency.css";
+
+function Emergency() {
+  const [problem, setProblem] = useState("");
+  const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [urgency, setUrgency] = useState("high");
+  const [description, setDescription] = useState("");
+  const [vehicle, setVehicle] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [requestId, setRequestId] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess(false);
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      setError("Please log in before submitting an emergency request.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const docRef = await addDoc(collection(db, "emergencyRequests"), {
+        ownerId: user.uid,
+        problem,
+        location: location.trim(),
+        phone: phone.trim(),
+        urgency,
+        description: description.trim(),
+        vehicle: vehicle.trim(),
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+
+      setRequestId(docRef.id);
+      setSuccess(true);
+
+      setProblem("");
+      setLocation("");
+      setPhone("");
+      setUrgency("high");
+      setDescription("");
+      setVehicle("");
+
+    } catch (err) {
+      console.error("Emergency request error:", err);
+      setError("Unable to submit your request. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="emergency-page">
+
+      {/* Navigation */}
+      <nav className="emergency-navbar">
+        <Link to="/" className="emergency-brand">
+          <span className="emergency-brand-icon">
+            <CarFront size={24} />
+          </span>
+          <span>Auto<span>Connect</span></span>
+        </Link>
+
+        <div className="emergency-nav-right">
+          <Link to="/owner-dashboard" className="emergency-back-link">
+            <ArrowLeft size={16} />
+            Dashboard
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="emergency-hero">
+        <div className="emergency-hero-content">
+          <span className="emergency-eyebrow">
+            <span className="emergency-live-dot"></span>
+            ROADSIDE ASSISTANCE
+          </span>
+
+          <h1>
+            Need Help on<br />
+            the <span>Road?</span>
+          </h1>
+
+          <p>
+            Vehicle trouble can happen anytime. Submit an assistance
+            request and provide your location so your request can
+            be reviewed by the service team.
+          </p>
+
+          <div className="emergency-hero-note">
+            <AlertTriangle size={19} />
+            <span>
+              For immediate danger or medical emergencies, contact
+              your local emergency services.
+            </span>
+          </div>
+        </div>
+
+        <div className="emergency-hero-visual">
+          <div className="emergency-visual-circle">
+            <LifeBuoy size={75} />
+          </div>
+          <span>HELP WHEN YOU NEED IT</span>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <main className="emergency-main">
+
+        <div className="emergency-section-heading">
+          <div>
+            <span className="emergency-section-label">
+              EMERGENCY REQUEST
+            </span>
+            <h2>Request Roadside Assistance</h2>
+            <p>
+              Provide the following details to submit your request.
+            </p>
+          </div>
+
+          <div className="emergency-secure-label">
+            <ShieldCheck size={17} />
+            Secure Request
+          </div>
+        </div>
+
+        <div className="emergency-layout">
+
+          {/* Request Form */}
+          <section className="emergency-form-card">
+
+            {success ? (
+              <div className="emergency-success">
+                <div className="emergency-success-icon">
+                  <CheckCircle size={42} />
+                </div>
+
+                <span className="emergency-section-label">
+                  REQUEST SUBMITTED
+                </span>
+
+                <h2>Your Request Has Been Received</h2>
+
+                <p>
+                  Your emergency assistance request has been saved.
+                  The service team can review it and update its status.
+                </p>
+
+                <div className="emergency-request-reference">
+                  <span>Request Reference</span>
+                  <strong>{requestId}</strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="emergency-submit-btn"
+                  onClick={() => setSuccess(false)}
+                >
+                  Submit Another Request <ArrowRight size={17} />
+                </button>
+
+                <Link
+                  to="/owner-dashboard"
+                  className="emergency-success-link"
+                >
+                  Return to Dashboard
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="emergency-form-heading">
+                  <h3>Assistance Details</h3>
+                  <p>Fields marked with * are required.</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="emergency-form">
+
+                  {/* Problem */}
+                  <div className="emergency-field">
+                    <label htmlFor="emergency-problem">
+                      What is the problem? *
+                    </label>
+
+                    <select
+                      id="emergency-problem"
+                      value={problem}
+                      onChange={(e) => setProblem(e.target.value)}
+                      required
+                    >
+                      <option value="">Select a problem</option>
+                      <option value="Engine Breakdown">Engine Breakdown</option>
+                      <option value="Flat Tyre">Flat Tyre</option>
+                      <option value="Battery Problem">Battery Problem</option>
+                      <option value="Accident">Accident</option>
+                      <option value="Fuel Problem">Fuel Problem</option>
+                      <option value="Vehicle Lockout">Vehicle Lockout</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  {/* Vehicle */}
+                  <div className="emergency-field">
+                    <label htmlFor="emergency-vehicle">
+                      Vehicle Details
+                    </label>
+
+                    <div className="emergency-input-wrap">
+                      <CarFront size={18} />
+                      <input
+                        id="emergency-vehicle"
+                        type="text"
+                        placeholder="e.g. Toyota Aqua - CAB 1234"
+                        value={vehicle}
+                        onChange={(e) => setVehicle(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div className="emergency-field">
+                    <label htmlFor="emergency-location">
+                      Current Location *
+                    </label>
+
+                    <div className="emergency-input-wrap">
+                      <MapPin size={18} />
+                      <input
+                        id="emergency-location"
+                        type="text"
+                        placeholder="Enter your current location"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <span className="emergency-field-hint">
+                      Enter a road, town, landmark or nearby address.
+                    </span>
+                  </div>
+
+                  {/* Phone */}
+                  <div className="emergency-field">
+                    <label htmlFor="emergency-phone">
+                      Contact Number *
+                    </label>
+
+                    <div className="emergency-input-wrap">
+                      <Phone size={18} />
+                      <input
+                        id="emergency-phone"
+                        type="tel"
+                        placeholder="Enter your contact number"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* Urgency */}
+                  <div className="emergency-field">
+                    <label>Urgency Level *</label>
+
+                    <div className="urgency-options">
+                      <button
+                        type="button"
+                        className={`urgency-option ${urgency === "medium" ? "selected medium" : ""}`}
+                        onClick={() => setUrgency("medium")}
+                      >
+                        <span className="urgency-indicator medium-dot"></span>
+                        <span>
+                          <strong>Medium</strong>
+                          <small>Vehicle issue</small>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`urgency-option ${urgency === "high" ? "selected high" : ""}`}
+                        onClick={() => setUrgency("high")}
+                      >
+                        <span className="urgency-indicator high-dot"></span>
+                        <span>
+                          <strong>High</strong>
+                          <small>Need urgent help</small>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`urgency-option ${urgency === "critical" ? "selected critical" : ""}`}
+                        onClick={() => setUrgency("critical")}
+                      >
+                        <span className="urgency-indicator critical-dot"></span>
+                        <span>
+                          <strong>Critical</strong>
+                          <small>Unsafe situation</small>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <div className="emergency-field">
+                    <label htmlFor="emergency-description">
+                      Describe the Problem
+                    </label>
+
+                    <textarea
+                      id="emergency-description"
+                      placeholder="Explain what happened and what assistance you need..."
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      rows={5}
+                    />
+                  </div>
+
+                  {error && (
+                    <div className="emergency-error">
+                      <AlertTriangle size={17} />
+                      {error}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="emergency-submit-btn"
+                    disabled={loading}
+                  >
+                    {loading ? "Submitting Request..." : "Submit Emergency Request"}
+                    {!loading && <ArrowRight size={18} />}
+                  </button>
+
+                  <p className="emergency-form-disclaimer">
+                    Please check your location and contact number before
+                    submitting your request.
+                  </p>
+
+                </form>
+              </>
+            )}
+
+          </section>
+
+          {/* Side Information */}
+          <aside className="emergency-sidebar">
+
+            <div className="emergency-info-card">
+              <div className="emergency-info-icon">
+                <Navigation size={23} />
+              </div>
+              <h3>Share Your Location</h3>
+              <p>
+                Provide an accurate location to help the service team
+                understand where assistance is needed.
+              </p>
+            </div>
+
+            <div className="emergency-info-card">
+              <div className="emergency-info-icon">
+                <Wrench size={23} />
+              </div>
+              <h3>Explain the Problem</h3>
+              <p>
+                Select the type of vehicle issue and include useful
+                details about what happened.
+              </p>
+            </div>
+
+            <div className="emergency-info-card">
+              <div className="emergency-info-icon">
+                <Clock size={23} />
+              </div>
+              <h3>Request Status</h3>
+              <p>
+                Your submitted request starts with a pending status.
+                Check with the service team for updates.
+              </p>
+            </div>
+
+            <div className="emergency-warning-card">
+              <AlertTriangle size={22} />
+              <div>
+                <h3>Safety First</h3>
+                <p>
+                  If possible, move your vehicle to a safe place.
+                  Stay away from moving traffic and follow local
+                  emergency procedures.
+                </p>
+              </div>
+            </div>
+
+          </aside>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="emergency-footer">
+        <Link to="/" className="emergency-brand">
+          <span className="emergency-brand-icon">
+            <CarFront size={21} />
+          </span>
+          <span>Auto<span>Connect</span></span>
+        </Link>
+
+        <p>Connecting Drivers with Better Vehicle Care.</p>
+        <span>© 2026 AutoConnect. All rights reserved.</span>
+      </footer>
+
+    </div>
+  );
+}
+
+export default Emergency;
