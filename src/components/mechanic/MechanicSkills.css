@@ -1,0 +1,110 @@
+.mechanic-skills {
+  width: 100%;
+}
+
+.skills-heading {
+  margin-bottom: 25px;
+}
+
+.skills-heading h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: #f8fafc;
+}
+
+.skills-heading p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.skills-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 750px;
+}
+
+.skills-card h3 {
+  color: #e2e8f0;
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+.skills-input-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.skills-input-row select {
+  flex: 1;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 12px;
+  outline: none;
+}
+
+.skills-input-row button,
+.skills-save-button {
+  background: #0284c7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.skills-input-row button:hover,
+.skills-save-button:hover {
+  background: #0369a1;
+}
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.skills-empty {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.skill-tag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #0c4a6e;
+  color: #bae6fd;
+  border: 1px solid #0284c7;
+  border-radius: 20px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.skill-tag button {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.skills-save-button {
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .skills-input-row {
+    flex-direction: column;
+  }
+
+  .skills-input-row button {
+    width: 100%;
+  }
+}

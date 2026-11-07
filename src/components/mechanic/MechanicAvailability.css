@@ -1,0 +1,91 @@
+.mechanic-availability {
+  width: 100%;
+  color: #ffffff;
+}
+
+.availability-heading {
+  margin-bottom: 25px;
+}
+
+.availability-heading h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.availability-heading p {
+  color: #94a3b8;
+}
+
+.availability-card {
+  background: #172033;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #293449;
+}
+
+.availability-card h3 {
+  margin: 20px 0 15px;
+  font-size: 17px;
+}
+
+.availability-card label {
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.availability-card input[type="checkbox"] {
+  accent-color: #3b82f6;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.availability-days {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.availability-time {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.availability-time div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.availability-time input {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.availability-save-button {
+  margin-top: 25px;
+  padding: 12px 22px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.availability-save-button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+  .availability-days {
+    grid-template-columns: 1fr;
+  }
+}
