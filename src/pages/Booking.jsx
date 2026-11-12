@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
@@ -8,7 +7,6 @@ import {
   ChevronRight,
   Clock,
   ClipboardList,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import { collection, query, where, getDocs } from "firebase/firestore";
@@ -79,21 +77,8 @@ function Booking() {
     >
       <div className="my-bookings-page">
 
-        {/* Page heading */}
-        <div className="my-bookings-heading">
-          <div>
-            <span className="my-bookings-eyebrow">
-              <Sparkles size={14} />
-              YOUR ACTIVITY
-            </span>
-
-            <h1>My Bookings</h1>
-
-            <p>
-              View and manage all your vehicle service appointments.
-            </p>
-          </div>
-
+        {/* Top Action Row (Removed duplicate Title, kept the button) */}
+        <div className="my-bookings-heading" style={{ justifyContent: "flex-end" }}>
           <Link
             to="/services"
             className="my-bookings-find-btn"
