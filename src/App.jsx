@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import ServiceDetails from "./pages/ServiceDetails";
+import BookingDetails from "./pages/BookingDetails";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -26,6 +27,8 @@ function App() {
 
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
+        <Route path="/services/:id" element={<ServiceDetails />} />
+        <Route path="/booking/:id" element={<BookingDetails />} />
         <Route path="/emergency" element={<Emergency />} />
 
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
