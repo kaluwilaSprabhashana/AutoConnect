@@ -7,6 +7,8 @@ import Register from "./pages/Register";
 import OwnerDashboard from "./pages/OwnerDashboard";
 import Vehicles from "./pages/Vehicles";
 import AddVehicle from "./pages/AddVehicle";
+import EditVehicle from "./pages/EditVehicle";
+import VehicleDetails from "./pages/VehicleDetails";
 import Services from "./pages/Services";
 import Booking from "./pages/Booking";
 import Emergency from "./pages/Emergency";
@@ -22,8 +24,12 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+
+        {/* Vehicle management (Asma) */}
         <Route path="/vehicles" element={<Vehicles />} />
         <Route path="/add-vehicle" element={<AddVehicle />} />
+        <Route path="/vehicles/:id" element={<VehicleDetails />} />
+        <Route path="/vehicles/:id/edit" element={<EditVehicle />} />
 
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />

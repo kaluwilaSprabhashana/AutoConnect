@@ -1,89 +1,51 @@
 import { useState } from "react";
-import { collection, addDoc } from "firebase/firestore";
-import { auth, db } from "../firebase/config";
+import { useNavigate } from "react-router-dom";
+import DashboardLayout from "../components/DashboardLayout";
+import VehicleForm from "../components/vehicle/VehicleForm";
+import { ownerNavigation } from "../components/vehicle/vehicleNav";
+import { toVehicleData } from "../components/vehicle/vehicleOptions";
+import "../components/vehicle/vehicle.css";
+import useCurrentUser from "../hooks/useCurrentUser";
+import { createVehicle } from "../services/vehicleService";
 
 function AddVehicle() {
-  const [manufacturer, setManufacturer] = useState("");
-  const [model, setModel] = useState("");
-  const [year, setYear] = useState("");
-  const [registrationNumber, setRegistrationNumber] =
-    useState("");
+  const user = useCurrentUser();
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    try {
-      await addDoc(collection(db, "vehicles"), {
-        ownerId: auth.currentUser.uid,
-        manufacturer: manufacturer,
-        model: model,
-        year: year,
-        registrationNumber: registrationNumber
-      });
-
-      alert("Vehicle added successfully!");
-
-      setManufacturer("");
-      setModel("");
-      setYear("");
-      setRegistrationNumber("");
-
-    } catch (error) {
-      alert(error.message);
+  async function handleSubmit(values, imageFile) {
+    if (!user) {
+      setError("You must be logged in to add a vehicle.");
+      return;
     }
-  };
+
+    setSaving(true);
+    setError("");
+    try {
+      await createVehicle(user.uid, toVehicleData(values), imageFile);
+      navigate("/vehicles", { state: { message: "Vehicle added successfully." } });
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  }
 
   return (
-    <div className="form-container">
+    <DashboardLayout
+      title="Add Vehicle"
+      subtitle="Register a vehicle to your account."
+      navItems={ownerNavigation}
+    >
+      {error && <div className="flash flash-error">{error}</div>}
 
-      <h2>Add Vehicle</h2>
-
-      <form onSubmit={handleSubmit}>
-
-        <input
-          placeholder="Manufacturer"
-          value={manufacturer}
-          onChange={(e) =>
-            setManufacturer(e.target.value)
-          }
-          required
-        />
-
-        <input
-          placeholder="Model"
-          value={model}
-          onChange={(e) =>
-            setModel(e.target.value)
-          }
-          required
-        />
-
-        <input
-          type="number"
-          placeholder="Year"
-          value={year}
-          onChange={(e) =>
-            setYear(e.target.value)
-          }
-          required
-        />
-
-        <input
-          placeholder="Registration Number"
-          value={registrationNumber}
-          onChange={(e) =>
-            setRegistrationNumber(e.target.value)
-          }
-          required
-        />
-
-        <button type="submit">
-          Add Vehicle
-        </button>
-
-      </form>
-
-    </div>
+      <VehicleForm
+        submitLabel="Add Vehicle"
+        saving={saving}
+        onSubmit={handleSubmit}
+        onCancel={() => navigate("/vehicles")}
+      />
+    </DashboardLayout>
   );
 }
 
