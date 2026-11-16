@@ -11,6 +11,13 @@ import {
   CheckCircle,
   MapPin,
   Clock,
+  Tag,
+  Phone,
+  Percent,
+  Sparkles,
+  Star,
+  ChevronRight,
+  Gauge,
 } from "lucide-react";
 import {
   collection,
@@ -34,7 +41,6 @@ const ownerNavigation = [
   { label: "Emergency Help", path: "/emergency", icon: "emergency" },
 ];
 
-// Items shown in the search popover
 const SEARCH_ITEMS = [
   { label: "Overview", path: "/owner-dashboard" },
   { label: "My Vehicles", path: "/vehicles" },
@@ -43,6 +49,85 @@ const SEARCH_ITEMS = [
   { label: "My Bookings", path: "/booking" },
   { label: "Emergency Help", path: "/emergency" },
   { label: "Emergency History", path: "/emergency-history" },
+];
+
+// ---- Static demo data (replace with Firestore later if you want) ----
+const OFFERS = [
+  {
+    id: "o1",
+    title: "20% Off Full Vehicle Service",
+    station: "AutoCare Pro — Colombo 05",
+    code: "AUTOCARE20",
+    validTill: "30 Nov 2026",
+    accent: "#42C98A",
+  },
+  {
+    id: "o2",
+    title: "Free Oil Change on 3rd Visit",
+    station: "SpeedFix Motors — Nugegoda",
+    code: "SPEEDFIX3",
+    validTill: "15 Dec 2026",
+    accent: "#6F9FD8",
+  },
+  {
+    id: "o3",
+    title: "15% Off Brake Service",
+    station: "MotorLab — Kandy",
+    code: "MOTORLAB15",
+    validTill: "10 Dec 2026",
+    accent: "#E8753E",
+  },
+  {
+    id: "o4",
+    title: "Free AC Inspection",
+    station: "CoolDrive Auto — Galle",
+    code: "COOLDRIVE",
+    validTill: "25 Nov 2026",
+    accent: "#B9D7FF",
+  },
+];
+
+const STATIONS = [
+  {
+    id: "s1",
+    name: "AutoCare Pro",
+    location: "Colombo 05",
+    rating: 4.8,
+    phone: "+94 77 123 4567",
+    open: "Open · 8am – 7pm",
+  },
+  {
+    id: "s2",
+    name: "SpeedFix Motors",
+    location: "Nugegoda",
+    rating: 4.6,
+    phone: "+94 71 987 6543",
+    open: "Open · 9am – 8pm",
+  },
+  {
+    id: "s3",
+    name: "MotorLab",
+    location: "Kandy",
+    rating: 4.7,
+    phone: "+94 81 456 7890",
+    open: "Open · 8am – 6pm",
+  },
+  {
+    id: "s4",
+    name: "CoolDrive Auto",
+    location: "Galle",
+    rating: 4.5,
+    phone: "+94 91 222 3344",
+    open: "Open · 9am – 7pm",
+  },
+  {
+    id: "s5",
+    name: "PowerGear Garage",
+    location: "Negombo",
+    rating: 4.4,
+    phone: "+94 76 555 7788",
+    open: "Open · 8am – 9pm",
+  },
 ];
 
 function OwnerDashboard() {
@@ -65,10 +150,7 @@ function OwnerDashboard() {
     if (!user) return;
 
     const unsubV = onSnapshot(
-      query(
-        collection(db, "vehicles"),
-        where("ownerId", "==", user.uid)
-      ),
+      query(collection(db, "vehicles"), where("ownerId", "==", user.uid)),
       (snap) => {
         setVehicles(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       }
@@ -105,7 +187,6 @@ function OwnerDashboard() {
     };
   }, [user]);
 
-  // Notifications = recent emergencies, marked "seen" when bell opens
   const notifications = useMemo(() => emergencies.slice(0, 8), [emergencies]);
   const unreadNotifications = notifications.filter(
     (n) => !seenIds.includes(n.id)
@@ -259,6 +340,115 @@ function OwnerDashboard() {
           </div>
         </section>
       </div>
+
+      {/* ================= OFFERS & NEARBY STATIONS ================= */}
+
+      <section className="owner-offers-section">
+        <div className="owner-offers-heading">
+          <div>
+            <span className="owner-offers-eyebrow">
+              <Sparkles size={13} /> EXCLUSIVE FOR YOU
+            </span>
+            <h2>Offers & Promotions</h2>
+            <p className="ac-muted">
+              Save on your next service with these partner deals.
+            </p>
+          </div>
+          <a href="/services" className="owner-text-link">
+            View All <ArrowUpRight size={15} />
+          </a>
+        </div>
+
+        <div className="owner-offers-scroller" role="list">
+          {OFFERS.map((offer) => (
+            <article
+              key={offer.id}
+              className="owner-offer-card"
+              role="listitem"
+              style={{ "--offer-accent": offer.accent }}
+            >
+              <div className="offer-glow" aria-hidden="true" />
+              <div className="offer-top">
+                <span className="offer-tag">
+                  <Percent size={12} /> OFFER
+                </span>
+                <span className="offer-code">{offer.code}</span>
+              </div>
+              <h3>{offer.title}</h3>
+              <p className="offer-station">
+                <MapPin size={13} /> {offer.station}
+              </p>
+              <div className="offer-footer">
+                <span className="offer-valid">
+                  <Tag size={12} /> Valid till {offer.validTill}
+                </span>
+                <a href="/services" className="offer-cta">
+                  Book <ChevronRight size={14} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="owner-stations-section">
+        <div className="owner-offers-heading">
+          <div>
+            <span className="owner-offers-eyebrow">
+              <Gauge size={13} /> TRUSTED PARTNERS
+            </span>
+            <h2>Nearby Service Stations</h2>
+            <p className="ac-muted">
+              Highly rated stations you can call directly.
+            </p>
+          </div>
+          <a href="/services" className="owner-text-link">
+            Explore <ArrowUpRight size={15} />
+          </a>
+        </div>
+
+        <div className="owner-stations-scroller" role="list">
+          {STATIONS.map((s) => (
+            <article
+              key={s.id}
+              className="owner-station-card"
+              role="listitem"
+            >
+              <div className="station-header">
+                <div className="station-icon">
+                  <Wrench size={18} />
+                </div>
+                <div className="station-title">
+                  <h3>{s.name}</h3>
+                  <span>
+                    <MapPin size={12} /> {s.location}
+                  </span>
+                </div>
+                <span className="station-rating">
+                  <Star size={12} /> {s.rating}
+                </span>
+              </div>
+
+              <p className="station-open">
+                <span className="station-open-dot" /> {s.open}
+              </p>
+
+              <div className="station-actions">
+                <a href={`tel:${s.phone}`} className="station-call">
+                  <Phone size={13} /> {s.phone}
+                </a>
+                <a
+                  href="/services"
+                  className="station-book"
+                  aria-label={`Book ${s.name}`}
+                >
+                  Book
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </DashboardLayout>
   );
 }
