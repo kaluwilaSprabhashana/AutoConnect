@@ -1,4 +1,3 @@
-
 .owner-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -22,9 +21,7 @@
   font-size: 12px;
 }
 
-.owner-stat-top svg {
-  color: #A9C9EE;
-}
+.owner-stat-top svg { color: #A9C9EE; }
 
 .owner-stat-card h2 {
   font-size: 30px;
@@ -52,14 +49,8 @@
   gap: 10px;
 }
 
-.owner-section-heading h2 {
-  font-size: 17px;
-}
-
-.owner-section-heading p {
-  font-size: 12px;
-  margin-top: 4px;
-}
+.owner-section-heading h2 { font-size: 17px; }
+.owner-section-heading p { font-size: 12px; margin-top: 4px; }
 
 .owner-text-link {
   display: inline-flex;
@@ -79,21 +70,9 @@
   padding: 20px;
 }
 
-.vehicle-empty > svg {
-  color: #829AB7;
-  margin-bottom: 12px;
-}
-
-.vehicle-empty h3 {
-  font-size: 15px;
-  margin-bottom: 5px;
-}
-
-.vehicle-empty p {
-  font-size: 12px;
-  color: #A8B3C4;
-  margin-bottom: 17px;
-}
+.vehicle-empty > svg { color: #829AB7; margin-bottom: 12px; }
+.vehicle-empty h3 { font-size: 15px; margin-bottom: 5px; }
+.vehicle-empty p { font-size: 12px; color: #A8B3C4; margin-bottom: 17px; }
 
 .owner-emergency {
   padding: 25px;
@@ -138,18 +117,92 @@
   margin-bottom: 23px;
 }
 
-@media (max-width: 1050px) {
-  .owner-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Mini vehicle list (new, consistent with theme) */
+.owner-vehicle-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
 
-  .owner-grid {
-    grid-template-columns: 1fr;
-  }
+.owner-vehicle-mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #101824;
+  border: 1px solid #283447;
+  border-radius: 10px;
+}
+
+.owner-vehicle-mini-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(111, 159, 216, 0.1);
+  color: #6F9FD8;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.owner-vehicle-mini div:nth-child(2) { flex: 1; min-width: 0; }
+.owner-vehicle-mini strong { display: block; font-size: 13px; color: #F4F7FC; }
+.owner-vehicle-mini span { font-size: 11px; color: #A8B3C4; }
+
+.owner-vehicle-mini-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: #B9D7FF;
+  padding: 6px 10px;
+  border: 1px solid #283447;
+  border-radius: 6px;
+}
+.owner-vehicle-mini-link:hover { border-color: #6F9FD8; }
+
+/* Latest emergency block */
+.owner-emergency-latest {
+  background: rgba(232, 117, 62, 0.08);
+  border: 1px solid rgba(232, 117, 62, 0.25);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.owner-emergency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #E8B65A;
+}
+.owner-emergency-badge.accepted { color: #42C98A; }
+.owner-emergency-badge.tracking { color: #6F9FD8; }
+.owner-emergency-badge.cancelled { color: #E8753E; }
+
+.owner-emergency-latest-text {
+  font-size: 12px;
+  color: #d4c6bc !important;
+  margin: 6px 0 8px !important;
+}
+
+.owner-emergency-track-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: #F0A17B;
+}
+.owner-emergency-track-link:hover { text-decoration: underline; }
+
+.owner-emergency-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 1050px) {
+  .owner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .owner-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 500px) {
-  .owner-stats {
-    grid-template-columns: 1fr;
-  }
+  .owner-stats { grid-template-columns: 1fr; }
 }

@@ -14,6 +14,8 @@ import Booking from "./pages/Booking";
 import Emergency from "./pages/Emergency";
 import MechanicDashboard from "./pages/MechanicDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import EmergencyHistory from "./pages/EmergencyHistory";
+import EmergencyTracking from "./pages/EmergencyTracking";
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
         <Route path="/services/:id" element={<ServiceDetails />} />
         <Route path="/booking/:id" element={<BookingDetails />} />
         <Route path="/emergency" element={<Emergency />} />
+        <Route path="/emergency-history" element={<EmergencyHistory />} />
+        <Route path="/emergency/:id" element={<EmergencyTracking />} />
 
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />

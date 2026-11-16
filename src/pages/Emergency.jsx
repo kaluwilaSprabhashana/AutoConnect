@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   CarFront,
@@ -19,6 +18,8 @@ import {
 import {
   addDoc,
   collection,
+  doc,
+  getDoc,
   serverTimestamp
 } from "firebase/firestore";
 
@@ -33,10 +34,66 @@ function Emergency() {
   const [description, setDescription] = useState("");
   const [vehicle, setVehicle] = useState("");
 
+  const [coords, setCoords] = useState(null); // { lat, lng }
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [requestId, setRequestId] = useState("");
+
+  // Automatically ask for GPS when the page loads
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocError("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ lat, lng });
+        setLocation((prev) =>
+          prev || `GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+        );
+        setLocating(false);
+        setLocError("");
+      },
+      () => {
+        setLocError(
+          "Location access denied. Please type your location or click Refresh."
+        );
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, []);
+
+  const refreshLocation = () => {
+    if (!navigator.geolocation) return;
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ lat, lng });
+        setLocation(`GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+        setLocating(false);
+        setLocError("");
+      },
+      () => {
+        setLocError("Unable to refresh location. Please allow location access.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -50,18 +107,39 @@ function Emergency() {
       return;
     }
 
+    if (!coords) {
+      setError("We need your location. Please allow location access or refresh.");
+      return;
+    }
+
     setLoading(true);
 
     try {
+      // Get the owner's display name for the mechanic to see
+      let ownerName = user.email || "Vehicle Owner";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists()) {
+          ownerName = snap.data().name || ownerName;
+        }
+      } catch {
+        // ignore if the user doc isn't found
+      }
+
       const docRef = await addDoc(collection(db, "emergencyRequests"), {
         ownerId: user.uid,
+        ownerName,
         problem,
         location: location.trim(),
+        lat: coords.lat,
+        lng: coords.lng,
         phone: phone.trim(),
         urgency,
         description: description.trim(),
         vehicle: vehicle.trim(),
         status: "pending",
+        mechanicId: null,
+        mechanicName: null,
         createdAt: serverTimestamp()
       });
 
@@ -74,6 +152,7 @@ function Emergency() {
       setUrgency("high");
       setDescription("");
       setVehicle("");
+      setCoords(null);
 
     } catch (err) {
       console.error("Emergency request error:", err);
@@ -178,13 +257,21 @@ function Emergency() {
 
                 <p>
                   Your emergency assistance request has been saved.
-                  The service team can review it and update its status.
+                  Nearby mechanics can now see your request and accept it.
                 </p>
 
                 <div className="emergency-request-reference">
                   <span>Request Reference</span>
                   <strong>{requestId}</strong>
                 </div>
+
+                <Link
+                  to={`/emergency/${requestId}`}
+                  className="emergency-submit-btn"
+                  style={{ textDecoration: "none", marginBottom: 12 }}
+                >
+                  Track My Request <ArrowRight size={17} />
+                </Link>
 
                 <button
                   type="button"
@@ -251,7 +338,7 @@ function Emergency() {
                     </div>
                   </div>
 
-                  {/* Location */}
+                  {/* Location - auto detected */}
                   <div className="emergency-field">
                     <label htmlFor="emergency-location">
                       Current Location *
@@ -262,15 +349,55 @@ function Emergency() {
                       <input
                         id="emergency-location"
                         type="text"
-                        placeholder="Enter your current location"
+                        placeholder={
+                          locating
+                            ? "Detecting your location..."
+                            : "Enter your current location"
+                        }
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         required
                       />
+                      <button
+                        type="button"
+                        onClick={refreshLocation}
+                        disabled={locating}
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          color: "#E8753E",
+                          fontSize: 11,
+                          fontWeight: 700,
+                          cursor: locating ? "wait" : "pointer",
+                          whiteSpace: "nowrap",
+                          padding: "4px 6px"
+                        }}
+                      >
+                        {locating ? "Locating..." : "Refresh"}
+                      </button>
                     </div>
-                    <span className="emergency-field-hint">
-                      Enter a road, town, landmark or nearby address.
-                    </span>
+
+                    {locError && (
+                      <span
+                        className="emergency-field-hint"
+                        style={{ color: "#F0A17B" }}
+                      >
+                        {locError}
+                      </span>
+                    )}
+
+                    {coords && !locError && (
+                      <span className="emergency-field-hint">
+                        GPS locked: {coords.lat.toFixed(5)},{" "}
+                        {coords.lng.toFixed(5)}
+                      </span>
+                    )}
+
+                    {!coords && !locError && !locating && (
+                      <span className="emergency-field-hint">
+                        Enter a road, town, landmark or nearby address.
+                      </span>
+                    )}
                   </div>
 
                   {/* Phone */}
@@ -299,7 +426,9 @@ function Emergency() {
                     <div className="urgency-options">
                       <button
                         type="button"
-                        className={`urgency-option ${urgency === "medium" ? "selected medium" : ""}`}
+                        className={`urgency-option ${
+                          urgency === "medium" ? "selected medium" : ""
+                        }`}
                         onClick={() => setUrgency("medium")}
                       >
                         <span className="urgency-indicator medium-dot"></span>
@@ -311,7 +440,9 @@ function Emergency() {
 
                       <button
                         type="button"
-                        className={`urgency-option ${urgency === "high" ? "selected high" : ""}`}
+                        className={`urgency-option ${
+                          urgency === "high" ? "selected high" : ""
+                        }`}
                         onClick={() => setUrgency("high")}
                       >
                         <span className="urgency-indicator high-dot"></span>
@@ -323,7 +454,9 @@ function Emergency() {
 
                       <button
                         type="button"
-                        className={`urgency-option ${urgency === "critical" ? "selected critical" : ""}`}
+                        className={`urgency-option ${
+                          urgency === "critical" ? "selected critical" : ""
+                        }`}
                         onClick={() => setUrgency("critical")}
                       >
                         <span className="urgency-indicator critical-dot"></span>
@@ -362,7 +495,9 @@ function Emergency() {
                     className="emergency-submit-btn"
                     disabled={loading}
                   >
-                    {loading ? "Submitting Request..." : "Submit Emergency Request"}
+                    {loading
+                      ? "Submitting Request..."
+                      : "Submit Emergency Request"}
                     {!loading && <ArrowRight size={18} />}
                   </button>
 
