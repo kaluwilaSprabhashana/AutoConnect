@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import "./DashboardLayout.css";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
@@ -21,6 +21,8 @@ import {
   MapPin,
   CheckCircle,
   AlertTriangle,
+  User,
+  ChevronDown,
 } from "lucide-react";
 
 const icons = {
@@ -49,36 +51,64 @@ function DashboardLayout({
   subtitle,
   navItems = [],
   children,
-  // optional extras for owner-side features
   searchItems = [],
   notifications = [],
   onNotificationsOpen,
   onViewAllNotifications,
+  userName = "My Account",
+  userRole = "Vehicle Owner",
+  userEmail = "",
 }) {
   const navigate = useNavigate();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [bellOpen, setBellOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const profileRef = useRef(null);
+
+  useEffect(() => {
+    function onDoc(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
 
   const filteredSearch = useMemo(() => {
     const t = searchTerm.trim().toLowerCase();
     if (!t) return searchItems;
-    return searchItems.filter((item) =>
-      item.label.toLowerCase().includes(t)
-    );
+    return searchItems.filter((i) => i.label.toLowerCase().includes(t));
   }, [searchItems, searchTerm]);
+
+  const initials = (userName || "AC")
+    .split(" ")
+    .map((s) => s[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   const toggleSearch = () => {
     setSearchOpen((v) => !v);
     setBellOpen(false);
+    setProfileOpen(false);
     setSearchTerm("");
   };
 
   const toggleBell = () => {
     setBellOpen((v) => !v);
     setSearchOpen(false);
+    setProfileOpen(false);
     if (!bellOpen && onNotificationsOpen) onNotificationsOpen();
+  };
+
+  const toggleProfile = () => {
+    setProfileOpen((v) => !v);
+    setSearchOpen(false);
+    setBellOpen(false);
   };
 
   const handleSearchPick = (path) => {
@@ -89,6 +119,13 @@ function DashboardLayout({
 
   return (
     <div className="dashboard-shell">
+      {/* soft animated background */}
+      <div className="dashboard-bg" aria-hidden="true">
+        <span className="bg-glow bg-glow-a" />
+        <span className="bg-glow bg-glow-b" />
+        <span className="bg-glow bg-glow-c" />
+      </div>
+
       <aside className="sidebar">
         <Link to="/" className="brand">
           <span className="brand-icon">
@@ -146,7 +183,7 @@ function DashboardLayout({
           </div>
 
           <div className="topbar-actions">
-            {/* SEARCH — existing icon, now functional */}
+            {/* SEARCH — existing icon */}
             <div className="topbar-popover-wrap">
               <button
                 className="icon-button"
@@ -190,7 +227,7 @@ function DashboardLayout({
               )}
             </div>
 
-            {/* BELL — existing icon, now functional */}
+            {/* BELL — existing icon */}
             <div className="topbar-popover-wrap">
               <button
                 className="icon-button"
@@ -261,12 +298,85 @@ function DashboardLayout({
               )}
             </div>
 
-            <div className="profile-mini">
-              <div className="avatar">AC</div>
-              <div className="profile-info">
-                <strong>My Account</strong>
-                <span>Dashboard</span>
-              </div>
+            {/* PROFILE DROPDOWN */}
+            <div className="profile-wrap" ref={profileRef}>
+              <button
+                className="profile-mini"
+                onClick={toggleProfile}
+                aria-label="Open profile menu"
+              >
+                <div className="avatar">{initials}</div>
+                <div className="profile-info">
+                  <strong>{userName}</strong>
+                  <span>{userRole}</span>
+                </div>
+                <ChevronDown
+                  size={15}
+                  className={`profile-chevron ${
+                    profileOpen ? "open" : ""
+                  }`}
+                />
+              </button>
+
+              {profileOpen && (
+                <div className="profile-menu">
+                  <div className="profile-menu-head">
+                    <div className="avatar avatar-lg">{initials}</div>
+                    <div>
+                      <strong>{userName}</strong>
+                      <span>{userRole}</span>
+                      {userEmail && (
+                        <span className="profile-menu-email">
+                          {userEmail}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="profile-menu-links">
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate("/owner-dashboard");
+                      }}
+                    >
+                      <User size={15} /> My Account
+                    </button>
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate("/vehicles");
+                      }}
+                    >
+                      <CarFront size={15} /> My Vehicles
+                    </button>
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate("/booking");
+                      }}
+                    >
+                      <CalendarDays size={15} /> My Bookings
+                    </button>
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate("/emergency-history");
+                      }}
+                    >
+                      <LifeBuoy size={15} /> Emergency History
+                    </button>
+                  </div>
+
+                  <Link
+                    to="/login"
+                    className="profile-menu-logout"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <LogOut size={15} /> Logout
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </header>
