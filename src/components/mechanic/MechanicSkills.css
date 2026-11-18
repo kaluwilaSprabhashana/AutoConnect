@@ -9,25 +9,25 @@
 .skills-heading h2 {
   font-size: 22px;
   margin-bottom: 8px;
-  color: #f8fafc;
+  color: #F4F7FC;
 }
 
 .skills-heading p {
-  color: #94a3b8;
-  font-size: 14px;
+  color: #A8B3C4;
+  font-size: 13px;
 }
 
 .skills-card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #141D2A;
+  border: 1px solid #283447;
   border-radius: 12px;
   padding: 28px;
   max-width: 750px;
 }
 
 .skills-card h3 {
-  color: #e2e8f0;
-  font-size: 16px;
+  color: #F4F7FC;
+  font-size: 15px;
   margin-bottom: 18px;
 }
 
@@ -39,28 +39,42 @@
 
 .skills-input-row select {
   flex: 1;
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #475569;
+  background: #101824;
+  color: #F4F7FC;
+  border: 1px solid #283447;
   border-radius: 8px;
   padding: 12px;
   outline: none;
+  font-size: 13px;
+  transition: border-color 0.2s ease;
+}
+
+.skills-input-row select:focus {
+  border-color: #6F9FD8;
 }
 
 .skills-input-row button,
 .skills-save-button {
-  background: #0284c7;
-  color: white;
+  background: #B9D7FF;
+  color: #101827;
   border: none;
   border-radius: 8px;
   padding: 12px 20px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 13px;
+  transition: background 0.2s, transform 0.2s;
 }
 
-.skills-input-row button:hover,
-.skills-save-button:hover {
-  background: #0369a1;
+.skills-input-row button:hover:not(:disabled),
+.skills-save-button:hover:not(:disabled) {
+  background: #D5E6FF;
+  transform: translateY(-1px);
+}
+
+.skills-input-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .skills-list {
@@ -71,28 +85,34 @@
 }
 
 .skills-empty {
-  color: #94a3b8;
-  font-size: 14px;
+  color: #A8B3C4;
+  font-size: 13px;
 }
 
 .skill-tag {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #0c4a6e;
-  color: #bae6fd;
-  border: 1px solid #0284c7;
+  background: rgba(111, 159, 216, 0.12);
+  color: #B9D7FF;
+  border: 1px solid rgba(111, 159, 216, 0.35);
   border-radius: 20px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .skill-tag button {
   background: transparent;
-  color: #ffffff;
+  color: #B9D7FF;
   border: none;
-  font-size: 20px;
+  font-size: 18px;
   cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.skill-tag button:hover {
+  color: #E8753E;
 }
 
 .skills-save-button {

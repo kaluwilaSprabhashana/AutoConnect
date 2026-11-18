@@ -1,27 +1,28 @@
 .mechanic-sidebar {
   width: 260px;
   min-height: 100vh;
-  background-color: #111827;
-  color: #ffffff;
+  background-color: #0B111A;
+  color: #F4F7FC;
   display: flex;
   flex-direction: column;
   padding: 25px 18px;
   box-sizing: border-box;
+  border-right: 1px solid #283447;
 }
 
 .mechanic-sidebar-logo {
   padding: 10px 12px 30px;
-  border-bottom: 1px solid #374151;
+  border-bottom: 1px dashed #283447; /* Dashed divider */
 }
 
 .mechanic-sidebar-logo h2 {
   font-size: 25px;
   margin: 0;
-  color: #38bdf8;
+  color: #B9D7FF;
 }
 
 .mechanic-sidebar-logo p {
-  color: #9ca3af;
+  color: #A8B3C4;
   font-size: 13px;
   margin-top: 7px;
 }
@@ -39,24 +40,27 @@
   gap: 13px;
   width: 100%;
   padding: 13px 14px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: #9ca3af;
+  color: #A8B3C4;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.2s ease;
 }
 
 .mechanic-menu-item:hover {
-  background-color: #1f2937;
-  color: #ffffff;
+  background-color: #141D2A;
+  border-color: #283447;
+  color: #F4F7FC;
 }
 
 .mechanic-menu-item.active {
-  background-color: #0c4a6e;
-  color: #38bdf8;
+  background-color: rgba(111, 159, 216, 0.12);
+  border-color: rgba(111, 159, 216, 0.35);
+  color: #B9D7FF;
+  font-weight: 600;
 }
 
 .mechanic-logout-button {
@@ -65,15 +69,16 @@
   gap: 13px;
   margin-top: auto;
   padding: 13px 14px;
-  border: none;
+  border: 1px solid #75402C;
   border-radius: 8px;
   background: transparent;
-  color: #f87171;
+  color: #E8753E;
   font-size: 14px;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .mechanic-logout-button:hover {
-  background-color: #7f1d1d;
-  color: #ffffff;
+  background-color: rgba(232, 117, 62, 0.12);
+  color: #FF9A62;
 }
