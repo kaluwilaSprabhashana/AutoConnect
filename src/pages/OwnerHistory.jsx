@@ -17,7 +17,6 @@ import {
   collection,
   query,
   where,
-  orderBy,
   onSnapshot,
 } from "firebase/firestore";
 
@@ -50,23 +49,36 @@ function OwnerHistory() {
   const user = useCurrentUser();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState("bookings"); // 'bookings' | 'emergency'
+  const [tab, setTab] = useState("bookings");
   const [bookings, setBookings] = useState([]);
   const [emergencies, setEmergencies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (user === undefined) return;
+    if (user === null) {
+      setBookings([]);
+      setEmergencies([]);
+      setLoading(false);
+      return;
+    }
 
     const unsubB = onSnapshot(
-      query(
-        collection(db, "bookings"),
-        where("ownerId", "==", user.uid),
-        orderBy("createdAt", "desc")
-      ),
+      query(collection(db, "bookings"), where("ownerId", "==", user.uid)),
       (snap) => {
-        setBookings(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort(
+            (a, b) =>
+              (b.createdAt?.toMillis?.() ?? 0) -
+              (a.createdAt?.toMillis?.() ?? 0)
+          );
+        setBookings(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Bookings query error:", err);
         setLoading(false);
       }
     );
@@ -74,11 +86,21 @@ function OwnerHistory() {
     const unsubE = onSnapshot(
       query(
         collection(db, "emergencyRequests"),
-        where("ownerId", "==", user.uid),
-        orderBy("createdAt", "desc")
+        where("ownerId", "==", user.uid)
       ),
       (snap) => {
-        setEmergencies(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort(
+            (a, b) =>
+              (b.createdAt?.toMillis?.() ?? 0) -
+              (a.createdAt?.toMillis?.() ?? 0)
+          );
+        setEmergencies(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Emergency query error:", err);
         setLoading(false);
       }
     );
@@ -123,7 +145,6 @@ function OwnerHistory() {
         <ArrowLeft size={15} /> Back to Dashboard
       </button>
 
-      {/* Tabs */}
       <div className="history-tabs">
         <button
           className={tab === "bookings" ? "history-tab active" : "history-tab"}
@@ -146,7 +167,6 @@ function OwnerHistory() {
         </button>
       </div>
 
-      {/* Search */}
       <div className="history-search">
         <Search size={16} />
         <input
@@ -163,7 +183,6 @@ function OwnerHistory() {
 
       {loading && <p className="ac-muted">Loading history...</p>}
 
-      {/* BOOKINGS */}
       {tab === "bookings" && (
         <>
           {!loading && filteredBookings.length === 0 && (
@@ -208,8 +227,7 @@ function OwnerHistory() {
 
                     <div className="history-card-meta">
                       <span>
-                        <CarFront size={13} />{" "}
-                        {b.vehicleLabel || "Vehicle"}
+                        <CarFront size={13} /> {b.vehicleLabel || "Vehicle"}
                       </span>
                       <span>
                         <CalendarCheck size={13} /> {b.bookingDate || "—"}
@@ -228,7 +246,6 @@ function OwnerHistory() {
         </>
       )}
 
-      {/* EMERGENCY */}
       {tab === "emergency" && (
         <>
           {!loading && filteredEmergencies.length === 0 && (

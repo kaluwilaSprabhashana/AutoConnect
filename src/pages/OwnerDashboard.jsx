@@ -24,8 +24,6 @@ import {
   query,
   where,
   onSnapshot,
-  orderBy,
-  limit,
 } from "firebase/firestore";
 
 import DashboardLayout from "../components/DashboardLayout";
@@ -48,10 +46,9 @@ const SEARCH_ITEMS = [
   { label: "Find Services", path: "/services" },
   { label: "My Bookings", path: "/booking" },
   { label: "Emergency Help", path: "/emergency" },
-  { label: "Emergency History", path: "/emergency-history" },
+  { label: "Emergency History", path: "/owner-history" },
 ];
 
-// ---- Static demo data (replace with Firestore later if you want) ----
 const OFFERS = [
   {
     id: "o1",
@@ -147,37 +144,53 @@ function OwnerDashboard() {
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (user === undefined) return;
+    if (user === null) {
+      setVehicles([]);
+      setBookings([]);
+      setEmergencies([]);
+      return;
+    }
 
     const unsubV = onSnapshot(
       query(collection(db, "vehicles"), where("ownerId", "==", user.uid)),
       (snap) => {
         setVehicles(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      }
+      },
+      (err) => console.error("Vehicles query error:", err)
     );
 
     const unsubB = onSnapshot(
-      query(
-        collection(db, "bookings"),
-        where("ownerId", "==", user.uid),
-        orderBy("createdAt", "desc"),
-        limit(50)
-      ),
+      query(collection(db, "bookings"), where("ownerId", "==", user.uid)),
       (snap) => {
-        setBookings(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      }
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort(
+            (a, b) =>
+              (b.createdAt?.toMillis?.() ?? 0) -
+              (a.createdAt?.toMillis?.() ?? 0)
+          );
+        setBookings(list);
+      },
+      (err) => console.error("Bookings query error:", err)
     );
 
     const unsubE = onSnapshot(
       query(
         collection(db, "emergencyRequests"),
-        where("ownerId", "==", user.uid),
-        orderBy("createdAt", "desc"),
-        limit(20)
+        where("ownerId", "==", user.uid)
       ),
       (snap) => {
-        setEmergencies(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      }
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort(
+            (a, b) =>
+              (b.createdAt?.toMillis?.() ?? 0) -
+              (a.createdAt?.toMillis?.() ?? 0)
+          );
+        setEmergencies(list);
+      },
+      (err) => console.error("Emergency query error:", err)
     );
 
     return () => {
@@ -200,11 +213,12 @@ function OwnerDashboard() {
   };
 
   const completedCount = bookings.filter(
-    (b) => b.status === "Completed"
+    (b) => (b.status || "").toLowerCase() === "completed"
   ).length;
-  const activeCount = bookings.filter(
-    (b) => b.status === "Pending" || b.status === "Confirmed"
-  ).length;
+  const activeCount = bookings.filter((b) => {
+    const s = (b.status || "").toLowerCase();
+    return s === "pending" || s === "confirmed" || s === "active";
+  }).length;
 
   const stats = [
     { label: "Registered Vehicles", value: vehicles.length, icon: CarFront },
@@ -223,7 +237,7 @@ function OwnerDashboard() {
       searchItems={SEARCH_ITEMS}
       notifications={unreadNotifications}
       onNotificationsOpen={handleBellOpen}
-      onViewAllNotifications={() => navigate("/emergency-history")}
+      onViewAllNotifications={() => navigate("/owner-history")}
     >
       <div className="owner-stats">
         {stats.map((item) => {
@@ -332,21 +346,19 @@ function OwnerDashboard() {
 
           <div className="owner-emergency-actions">
             <a href="/emergency" className="ac-btn ac-btn-emergency">
-                Request Emergency Help
+              Request Emergency Help
             </a>
             <button
               type="button"
               onClick={() => navigate("/owner-history")}
               className="ac-btn ac-btn-outline"
               style={{ cursor: "pointer" }}
-              >
-                History
+            >
+              History
             </button>
-            </div>
+          </div>
         </section>
       </div>
-
-      {/* ================= OFFERS & NEARBY STATIONS ================= */}
 
       <section className="owner-offers-section">
         <div className="owner-offers-heading">
@@ -414,11 +426,7 @@ function OwnerDashboard() {
 
         <div className="owner-stations-scroller" role="list">
           {STATIONS.map((s) => (
-            <article
-              key={s.id}
-              className="owner-station-card"
-              role="listitem"
-            >
+            <article key={s.id} className="owner-station-card" role="listitem">
               <div className="station-header">
                 <div className="station-icon">
                   <Wrench size={18} />
