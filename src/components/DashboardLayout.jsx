@@ -337,7 +337,7 @@ function DashboardLayout({
                     <button
                       onClick={() => {
                         setProfileOpen(false);
-                        navigate("/owner-dashboard");
+                        navigate("/owner-profile");
                       }}
                     >
                       <User size={15} /> My Account
@@ -361,10 +361,10 @@ function DashboardLayout({
                     <button
                       onClick={() => {
                         setProfileOpen(false);
-                        navigate("/emergency-history");
+                        navigate("/owner-history");
                       }}
                     >
-                      <LifeBuoy size={15} /> Emergency History
+                      <LifeBuoy size={15} /> History
                     </button>
                   </div>
 

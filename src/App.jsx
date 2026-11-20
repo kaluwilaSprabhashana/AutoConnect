@@ -17,6 +17,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import EmergencyHistory from "./pages/EmergencyHistory";
 import EmergencyTracking from "./pages/EmergencyTracking";
 import OwnerHistory from "./pages/OwnerHistory";
+import OwnerProfile from "./pages/OwnerProfile";
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+        <Route path="/owner-profile" element={<OwnerProfile />} />
 
         {/* Vehicle management (Asma) */}
         <Route path="/vehicles" element={<Vehicles />} />
