@@ -332,12 +332,17 @@ function OwnerDashboard() {
 
           <div className="owner-emergency-actions">
             <a href="/emergency" className="ac-btn ac-btn-emergency">
-              Request Emergency Help
+                Request Emergency Help
             </a>
-            <a href="/emergency-history" className="ac-btn ac-btn-outline">
-              History
-            </a>
-          </div>
+            <button
+              type="button"
+              onClick={() => navigate("/owner-history")}
+              className="ac-btn ac-btn-outline"
+              style={{ cursor: "pointer" }}
+              >
+                History
+            </button>
+            </div>
         </section>
       </div>
 

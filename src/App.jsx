@@ -16,6 +16,7 @@ import MechanicDashboard from "./pages/MechanicDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmergencyHistory from "./pages/EmergencyHistory";
 import EmergencyTracking from "./pages/EmergencyTracking";
+import OwnerHistory from "./pages/OwnerHistory";
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
         <Route path="/emergency" element={<Emergency />} />
         <Route path="/emergency-history" element={<EmergencyHistory />} />
         <Route path="/emergency/:id" element={<EmergencyTracking />} />
+        <Route path="/owner-history" element={<OwnerHistory />} />
 
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
