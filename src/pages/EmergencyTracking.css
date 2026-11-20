@@ -1,0 +1,99 @@
+.et-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+@media (max-width: 950px) { .et-layout { grid-template-columns: 1fr; } }
+
+.et-main { padding: 22px; }
+
+.et-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.et-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(232, 117, 62, 0.1);
+  color: #F0A17B;
+  border-radius: 11px;
+}
+.et-head > div:nth-child(2) { flex: 1; min-width: 180px; }
+.et-head h2 { font-size: 18px; margin: 0 0 4px; }
+
+.et-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.et-meta > div {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted);
+}
+.et-meta svg { color: var(--accent-secondary); }
+
+.et-desc { margin-bottom: 16px; }
+.et-desc strong { font-size: 12px; display: block; margin-bottom: 4px; }
+.et-desc p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+.et-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.et-info.pending {
+  background: rgba(232, 182, 90, 0.1);
+  border: 1px solid rgba(232, 182, 90, 0.25);
+  color: var(--warning);
+}
+.et-info.accepted {
+  background: rgba(66, 201, 138, 0.1);
+  border: 1px solid rgba(66, 201, 138, 0.25);
+  color: var(--success);
+}
+.et-info.accepted strong { color: var(--text); }
+
+.et-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success);
+  font-weight: 700;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.et-info.mechanic-loc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.et-map-card { padding: 22px; }
+.et-map-card h3 { font-size: 15px; margin-bottom: 4px; }
+.et-map-card p { font-size: 12px; margin-bottom: 12px; }
+.et-map-empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--sidebar);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+/* reuse eh-status colors from EmergencyHistory.css */

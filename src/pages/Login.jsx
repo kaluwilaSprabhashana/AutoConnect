@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -57,14 +56,18 @@ function Login() {
 
       const userData = userDoc.data();
 
+      // ==========================================
+      // REDIRECT LOGIC BASED ON ROLE
+      // ==========================================
       if (userData.role === "owner") {
         navigate("/owner-dashboard");
       } else if (userData.role === "mechanic") {
         navigate("/mechanic-dashboard");
       } else if (userData.role === "admin") {
         navigate("/admin-dashboard");
-      } else if (userData.role === "company") {
-        navigate("/company-dashboard");
+      } else if (userData.role === "company" || userData.role === "station") {
+        // CHANGED: Pointing to the StationDashboard route
+        navigate("/station-dashboard"); 
       } else {
         setError("Your account role is not recognized.");
       }

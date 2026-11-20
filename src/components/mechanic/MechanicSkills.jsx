@@ -1,11 +1,16 @@
-import { useState } from "react";
-import { auth, db } from "../../firebase/config";
+import { useEffect, useState } from "react";
+import { db } from "../../firebase/config";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import useCurrentUser from "../../hooks/useCurrentUser";
 import "./MechanicSkills.css";
 
 function MechanicSkills() {
+  const user = useCurrentUser();
+  const ready = user !== undefined;
+
   const [skills, setSkills] = useState([]);
   const [newSkill, setNewSkill] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const availableSkills = [
     "Engine Repair",
@@ -19,6 +24,31 @@ function MechanicSkills() {
     "Vehicle Inspection",
     "Suspension Repair",
   ];
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+
+    getDoc(doc(db, "mechanics", user.uid))
+      .then((snap) => {
+        if (cancelled) return;
+        setSkills(snap.exists() ? snap.data().skills || [] : []);
+      })
+      .catch((err) => console.error("Skills load error:", err))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, user]);
 
   const addSkill = () => {
     if (!newSkill.trim()) return;
@@ -38,8 +68,6 @@ function MechanicSkills() {
 
   const saveSkills = async () => {
     try {
-      const user = auth.currentUser;
-
       if (!user) {
         alert("Please log in first.");
         return;
@@ -61,6 +89,17 @@ function MechanicSkills() {
     }
   };
 
+  if (!ready || loading) {
+    return (
+      <div className="mechanic-skills">
+        <div className="skills-heading">
+          <h2>My Skills</h2>
+          <p>Loading your skills...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mechanic-skills">
       <div className="skills-heading">
@@ -77,7 +116,6 @@ function MechanicSkills() {
             onChange={(e) => setNewSkill(e.target.value)}
           >
             <option value="">Select a skill</option>
-
             {availableSkills.map((skill) => (
               <option key={skill} value={skill}>
                 {skill}
@@ -85,7 +123,9 @@ function MechanicSkills() {
             ))}
           </select>
 
-          <button onClick={addSkill}>Add Skill</button>
+          <button onClick={addSkill} disabled={!newSkill.trim()}>
+            Add Skill
+          </button>
         </div>
 
         <h3>My Selected Skills</h3>
@@ -99,10 +139,7 @@ function MechanicSkills() {
             skills.map((skill) => (
               <div className="skill-tag" key={skill}>
                 <span>{skill}</span>
-
-                <button onClick={() => removeSkill(skill)}>
-                  ×
-                </button>
+                <button onClick={() => removeSkill(skill)}>×</button>
               </div>
             ))
           )}

@@ -1,0 +1,217 @@
+/* ============ GLOBAL VARIABLES ============ */
+:root {
+  --bg-sidebar: rgba(17, 24, 39, 0.85);
+  --bg-hover: rgba(31, 41, 55, 0.7);
+  --bg-active: rgba(12, 74, 110, 0.4);
+  
+  --border-subtle: rgba(55, 65, 81, 0.6);
+  --border-active: #38bdf8;
+  
+  --text-main: #F4F7FC;
+  --text-muted: #9CA3AF;
+  --text-accent: #38bdf8;
+  
+  --shadow-glow: 0 0 15px rgba(56, 189, 248, 0.15);
+  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.station-sidebar {
+  width: 270px;
+  min-height: 100vh;
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* ============ LOGO SECTION ============ */
+.station-sidebar-logo {
+  padding: 10px 12px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+/* Subtle glow behind logo */
+.station-sidebar-logo::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 40px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.15), transparent 70%);
+  pointer-events: none;
+}
+
+.station-sidebar-logo h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #F4F7FC, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.station-sidebar-logo p {
+  color: var(--text-accent);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+/* ============ MENU ITEMS ============ */
+.station-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.station-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.station-menu-item svg {
+  transition: var(--transition-smooth);
+  color: #6B7280;
+}
+
+/* Hover State */
+.station-menu-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+  transform: translateX(4px);
+}
+
+.station-menu-item:hover svg {
+  color: var(--text-accent);
+}
+
+/* Active State */
+.station-menu-item.active {
+  background: var(--bg-active);
+  color: var(--text-main);
+  border-color: rgba(56, 189, 248, 0.3);
+  box-shadow: var(--shadow-glow);
+}
+
+.station-menu-item.active svg {
+  color: var(--text-accent);
+}
+
+/* Left glowing bar for active item */
+.station-menu-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 4px;
+  background: var(--text-accent);
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+
+/* ============ LOGOUT BUTTON ============ */
+.station-logout-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding: 14px 16px;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.05);
+  color: #f87171;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.station-logout-button svg {
+  transition: var(--transition-smooth);
+}
+
+.station-logout-button:hover {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #ff8a8a;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(248, 113, 113, 0.1);
+}
+
+.station-logout-button:hover svg {
+  transform: translateX(-2px);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 900px) {
+  .station-sidebar {
+    width: 100%;
+    min-height: auto;
+    position: relative;
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  
+  .station-sidebar-logo {
+    padding-bottom: 20px;
+    text-align: center;
+  }
+  
+  .station-sidebar-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    margin-top: 20px;
+    padding-bottom: 8px;
+  }
+  
+  .station-menu-item {
+    white-space: nowrap;
+    width: auto;
+  }
+  
+  .station-logout-button {
+    margin-top: 20px;
+    justify-content: center;
+  }
+  
+  .station-menu-item.active::before {
+    left: 20%;
+    top: auto;
+    bottom: 0;
+    height: 3px;
+    width: 60%;
+    border-radius: 4px 4px 0 0;
+  }
+}
