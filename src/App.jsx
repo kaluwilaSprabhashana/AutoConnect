@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import OwnerDashboard from "./pages/OwnerDashboard";
+import OwnerHistory from "./pages/OwnerHistory";
+import OwnerProfile from "./pages/OwnerProfile";
 import Vehicles from "./pages/Vehicles";
 import AddVehicle from "./pages/AddVehicle";
 import EditVehicle from "./pages/EditVehicle";
@@ -49,6 +51,8 @@ function App() {
         <Route path="/vehicles/:id" element={<VehicleDetails />} />
         <Route path="/vehicles/:id/edit" element={<EditVehicle />} />
 
+        <Route path="/owner-history" element={<OwnerHistory />} />
+        <Route path="/owner-profile" element={<OwnerProfile />} />
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/services/:id" element={<ServiceDetails />} />
