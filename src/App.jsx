@@ -16,6 +16,19 @@ import MechanicDashboard from "./pages/MechanicDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmergencyHistory from "./pages/EmergencyHistory";
 import EmergencyTracking from "./pages/EmergencyTracking";
+import AdminLogin from "./pages/AdminLogin";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminHome from "./pages/admin/AdminHome";
+import ManageUsers from "./pages/admin/ManageUsers";
+import VerifyMechanics from "./pages/admin/VerifyMechanics";
+import VerifyCompanies from "./pages/admin/VerifyCompanies";
+import ManageServices from "./pages/admin/ManageServices";
+import EmergencyRequests from "./pages/admin/EmergencyRequests";
+import ManageComplaints from "./pages/admin/ManageComplaints";
+import ManageReviews from "./pages/admin/ManageReviews";
+import Transactions from "./pages/admin/Transactions";
+import AdminReports from "./pages/admin/AdminReports";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 // Import for the new Station Dashboard
 import StationDashboard from "./pages/StationDashboard";
@@ -49,6 +62,22 @@ function App() {
         
         {/* Station Dashboard Route */}
         <Route path="/station-dashboard" element={<StationDashboard />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminHome />} />
+          <Route path="users" element={<ManageUsers />} />
+          <Route path="mechanics" element={<VerifyMechanics />} />
+          <Route path="companies" element={<VerifyCompanies />} />
+          <Route path="services" element={<ManageServices />} />
+          <Route path="emergencies" element={<EmergencyRequests />} />
+          <Route path="complaints" element={<ManageComplaints />} />
+          <Route path="reviews" element={<ManageReviews />} />
+          <Route path="transactions" element={<Transactions />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="settings" element={<AdminSettings />} />
+        </Route>
+
       </Routes>
     </BrowserRouter>
   );
