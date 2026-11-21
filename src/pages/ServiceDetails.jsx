@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
@@ -38,7 +37,8 @@ const ownerNavigation = [
 ];
 
 function ServiceDetails() {
-  const { id } = useParams();
+  // 1. Read BOTH IDs from the URL
+  const { stationId, serviceId } = useParams(); 
   const navigate = useNavigate();
 
   const [service, setService] = useState(null);
@@ -47,7 +47,6 @@ function ServiceDetails() {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  // State for the user's registered vehicles
   const [userVehicles, setUserVehicles] = useState([]);
   const [loadingVehicles, setLoadingVehicles] = useState(true);
 
@@ -59,17 +58,33 @@ function ServiceDetails() {
     description: "",
   });
 
-  // 1. Fetch the Service details
+  // 1. Fetch the Station and Service details
   useEffect(() => {
     async function fetchService() {
       try {
-        const ref = doc(db, "services", id);
-        const snap = await getDoc(ref);
+        // Fetch the Station document
+        const stationRef = doc(db, "serviceStations", stationId);
+        const stationSnap = await getDoc(stationRef);
 
-        if (snap.exists()) {
-          setService({ id: snap.id, ...snap.data() });
+        if (stationSnap.exists()) {
+          const stationData = stationSnap.data();
+          
+          // Find the specific service inside the station's array
+          const foundService = (stationData.services || []).find(s => s.id === serviceId);
+
+          if (foundService) {
+            // Merge the service data with the station's company info
+            setService({
+              ...foundService,
+              id: serviceId,
+              providerName: stationData.companyName,
+              location: stationData.address,
+            });
+          } else {
+            setError("Service not found.");
+          }
         } else {
-          setError("Service not found");
+          setError("Station not found.");
         }
       } catch (err) {
         console.error(err);
@@ -79,8 +94,10 @@ function ServiceDetails() {
       }
     }
 
-    fetchService();
-  }, [id]);
+    if (stationId && serviceId) {
+      fetchService();
+    }
+  }, [stationId, serviceId]);
 
   // 2. Fetch the User's Vehicles
   useEffect(() => {
@@ -145,19 +162,19 @@ function ServiceDetails() {
 
       await addDoc(collection(db, "bookings"), {
         ownerId,
+        stationId, // Link booking to the station
         vehicleId: form.vehicleId,
         vehicleLabel: selectedVehicle
           ? selectedVehicle.label
           : "Unknown Vehicle",
         contactNumber: form.contactNumber,
         serviceId: service.id,
-        serviceName: service.serviceName,
-        providerId: service.providerId,
+        serviceName: service.title, // station saves as 'title'
         providerName: service.providerName,
-        bookingDate: form.bookingDate,
-        bookingTime: form.bookingTime,
+        requestedDate: form.bookingDate, // Requested date
+        requestedTime: form.bookingTime, // Requested time
         description: form.description,
-        status: "Pending",
+        status: "Pending", // Station will manually update this to 'Confirmed'
         createdAt: serverTimestamp(),
       });
 
@@ -220,7 +237,7 @@ function ServiceDetails() {
           </div>
           <h2>Booking request sent!</h2>
           <p>
-            Your booking request has been submitted successfully.
+            Your booking request has been submitted successfully. The station will assign a time slot.
           </p>
           <span className="success-redirect-text">
             Redirecting to your bookings...
@@ -232,7 +249,7 @@ function ServiceDetails() {
 
   return (
     <DashboardLayout
-      title={service.serviceName}
+      title={service.title}
       subtitle={`Provided by ${service.providerName}`}
       navItems={ownerNavigation}
     >
@@ -289,7 +306,7 @@ function ServiceDetails() {
                   AVAILABLE SERVICE
                 </span>
 
-                <h2>{service.serviceName}</h2>
+                <h2>{service.title}</h2>
 
                 <p className="service-detail-description">
                   {service.description}
@@ -349,7 +366,7 @@ function ServiceDetails() {
                 </div>
 
                 <strong>
-                  Rs. {service.price?.toLocaleString()}
+                  Rs. {Number(service.price)?.toLocaleString()}
                 </strong>
               </div>
             </div>
@@ -364,7 +381,7 @@ function ServiceDetails() {
                 <p>
                   Select your vehicle and provide your preferred date
                   and time. The service provider will receive your
-                  booking request.
+                  booking request and confirm your slot.
                 </p>
               </div>
             </div>

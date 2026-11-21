@@ -31,8 +31,6 @@ import ManageReviews from "./pages/admin/ManageReviews";
 import Transactions from "./pages/admin/Transactions";
 import AdminReports from "./pages/admin/AdminReports";
 import AdminSettings from "./pages/admin/AdminSettings";
-
-// Import for the new Station Dashboard
 import StationDashboard from "./pages/StationDashboard";
 
 function App() {
@@ -44,30 +42,35 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+        <Route path="/owner-history" element={<OwnerHistory />} />
+        <Route path="/owner-profile" element={<OwnerProfile />} />
 
-        {/* Vehicle management (Asma) */}
+        {/* Vehicle management */}
         <Route path="/vehicles" element={<Vehicles />} />
         <Route path="/add-vehicle" element={<AddVehicle />} />
         <Route path="/vehicles/:id" element={<VehicleDetails />} />
         <Route path="/vehicles/:id/edit" element={<EditVehicle />} />
 
-        <Route path="/owner-history" element={<OwnerHistory />} />
-        <Route path="/owner-profile" element={<OwnerProfile />} />
+        {/* Services and Bookings */}
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
-        <Route path="/services/:id" element={<ServiceDetails />} />
+        
+        {/* 👇 THIS IS THE LINE THAT WAS UPDATED */}
+        <Route path="/services/:stationId/:serviceId" element={<ServiceDetails />} />
+        
         <Route path="/booking/:id" element={<BookingDetails />} />
+
+        {/* Emergencies */}
         <Route path="/emergency" element={<Emergency />} />
         <Route path="/emergency-history" element={<EmergencyHistory />} />
         <Route path="/emergency/:id" element={<EmergencyTracking />} />
 
+        {/* Dashboards */}
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
-        <Route path="/admin-dashboard" element={<AdminDashboard />} />
-        
-        {/* Station Dashboard Route */}
         <Route path="/station-dashboard" element={<StationDashboard />} />
+
+        {/* Admin Section */}
         <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHome />} />
           <Route path="users" element={<ManageUsers />} />
@@ -81,7 +84,6 @@ function App() {
           <Route path="reports" element={<AdminReports />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
-
       </Routes>
     </BrowserRouter>
   );

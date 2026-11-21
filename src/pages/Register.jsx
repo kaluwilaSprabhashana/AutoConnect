@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -14,7 +13,7 @@ import {
   Phone
 } from "lucide-react";
 
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 import { auth, db } from "../firebase/config";
@@ -69,13 +68,12 @@ function Register() {
         createdAt: serverTimestamp()
       });
 
-      if (role === "owner") {
-        navigate("/owner-dashboard");
-      } else if (role === "mechanic") {
-        navigate("/mechanic-dashboard");
-      } else if (role === "company") {
-        navigate("/company-dashboard");
-      }
+      // Force the user to sign out immediately after creating the account
+      await signOut(auth);
+
+      // Redirect them to the login page
+      alert("Account created successfully! Please sign in.");
+      navigate("/login");
 
     } catch (err) {
       if (err.code === "auth/email-already-in-use") {

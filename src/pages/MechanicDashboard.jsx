@@ -21,6 +21,10 @@ import {
   Navigation,
   Radio,
   Power,
+  User,
+  Wrench,
+  BriefcaseBusiness,
+  Clock
 } from "lucide-react";
 
 import { auth, db } from "../firebase/config";
@@ -31,6 +35,7 @@ import MechanicSkills from "../components/mechanic/MechanicSkills";
 import MechanicAvailability from "../components/mechanic/MechanicAvailability";
 import MapView from "../components/MapView";
 import "./MechanicDashboard.css";
+import TopbarProfile from "../components/TopbarProfile";
 
 // Haversine — distance in KM between two GPS points
 function distanceKm(a, b) {
@@ -76,7 +81,7 @@ function MechanicDashboard() {
       .catch((err) => console.error("Location load error:", err));
   }, [authReady, user]);
 
-  // Watch PENDING requests; split into "nearby" (not rejected by me) and "rejected by me"
+  // Watch PENDING requests; split into "nearby" and "rejected"
   useEffect(() => {
     if (!authReady || !user) return;
 
@@ -294,6 +299,14 @@ function MechanicDashboard() {
     return markers;
   }
 
+  // Define the dropdown items for the Topbar
+  const topbarItems = [
+    { label: "My Profile", icon: <User size={18} />, page: "My Profile" },
+    { label: "My Skills", icon: <Wrench size={18} />, page: "My Skills" },
+    { label: "My Jobs", icon: <BriefcaseBusiness size={18} />, page: "My Jobs" },
+    { label: "Availability", icon: <Clock size={18} />, page: "Availability" }
+  ];
+
   return (
     <div className="mechanic-dashboard">
       <MechanicSidebar
@@ -308,7 +321,14 @@ function MechanicDashboard() {
             <h1>{activePage}</h1>
             <p>Welcome to your AutoConnect mechanic portal.</p>
           </div>
-          <div className="mechanic-user">Individual Mechanic</div>
+          
+          {/* UPDATED: Now passes menuItems and onNavigate */}
+          <TopbarProfile 
+            userName="My Account" 
+            userRole="Individual Mechanic" 
+            menuItems={topbarItems}
+            onNavigate={setActivePage} 
+          />
         </div>
 
         {/* ================= OVERVIEW ================= */}
@@ -339,8 +359,7 @@ function MechanicDashboard() {
                 <LifeBuoy size={18} /> Incoming Requests
               </h2>
               <p className="mechanic-empty-message mechanic-empty-message--tight">
-                Pending roadside assistance requests. Accept one to help the
-                owner.
+                Pending roadside assistance requests. Accept one to help the owner.
               </p>
 
               {nearbyRequests.length === 0 ? (
@@ -389,8 +408,7 @@ function MechanicDashboard() {
                 Jobs you have started. Only in-progress jobs are shown here.
               </p>
 
-              {myActiveJobs.filter((j) => j.status === "in-progress").length ===
-              0 ? (
+              {myActiveJobs.filter((j) => j.status === "in-progress").length === 0 ? (
                 <p className="mechanic-empty-message">
                   No ongoing jobs. Start a job from "My Jobs" to see it here.
                 </p>

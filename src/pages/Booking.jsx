@@ -1,13 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
-  Calendar,
-  Car,
-  Wrench,
-  ChevronRight,
-  Clock,
-  ClipboardList,
-  ArrowUpRight,
+  Calendar, Car, Wrench, ChevronRight, Clock, ClipboardList, ArrowUpRight,
 } from "lucide-react";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import DashboardLayout from "../components/DashboardLayout";
@@ -76,38 +70,26 @@ function Booking() {
       navItems={ownerNavigation}
     >
       <div className="my-bookings-page">
-
-        {/* Top Action Row (Removed duplicate Title, kept the button) */}
         <div className="my-bookings-heading" style={{ justifyContent: "flex-end" }}>
-          <Link
-            to="/services"
-            className="my-bookings-find-btn"
-          >
+          <Link to="/services" className="my-bookings-find-btn">
             <Wrench size={16} />
             Find Services
             <ArrowUpRight size={15} />
           </Link>
         </div>
 
-        {/* Booking count */}
         {!loading && !error && bookings.length > 0 && (
           <div className="my-bookings-summary">
             <div className="my-bookings-summary-icon">
               <ClipboardList size={21} />
             </div>
-
             <div>
               <strong>{bookings.length}</strong>
-              <span>
-                {bookings.length === 1
-                  ? "Total Booking"
-                  : "Total Bookings"}
-              </span>
+              <span>{bookings.length === 1 ? "Total Booking" : "Total Bookings"}</span>
             </div>
           </div>
         )}
 
-        {/* Loading state */}
         {loading && (
           <div className="my-bookings-state">
             <div className="my-bookings-loader"></div>
@@ -116,54 +98,34 @@ function Booking() {
           </div>
         )}
 
-        {/* Error state */}
         {!loading && error && (
           <div className="my-bookings-state">
-            <div className="my-bookings-state-icon error-icon">
-              <ClipboardList size={30} />
-            </div>
+            <div className="my-bookings-state-icon error-icon"><ClipboardList size={30} /></div>
             <h3>Unable to load bookings</h3>
             <p>{error}</p>
           </div>
         )}
 
-        {/* Empty state */}
         {!loading && !error && bookings.length === 0 && (
           <div className="my-bookings-state">
-            <div className="my-bookings-state-icon">
-              <Calendar size={32} />
-            </div>
-
+            <div className="my-bookings-state-icon"><Calendar size={32} /></div>
             <h3>No bookings yet</h3>
-
-            <p>
-              You haven't booked any vehicle services yet.
-              Explore available services and make your first booking.
-            </p>
-
-            <Link
-              to="/services"
-              className="my-bookings-empty-btn"
-            >
-              <Wrench size={16} />
-              Find Services
+            <p>You haven't booked any vehicle services yet.</p>
+            <Link to="/services" className="my-bookings-empty-btn">
+              <Wrench size={16} /> Find Services
             </Link>
           </div>
         )}
 
-        {/* Booking list */}
         {!loading && !error && bookings.length > 0 && (
           <div className="my-bookings-list">
-
             <div className="my-bookings-list-heading">
               <div>
                 <h2>Your Appointments</h2>
                 <p>Select a booking to view its details.</p>
               </div>
-
               <span className="my-bookings-total">
-                {bookings.length}{" "}
-                {bookings.length === 1 ? "booking" : "bookings"}
+                {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}
               </span>
             </div>
 
@@ -182,7 +144,6 @@ function Booking() {
                 }}
               >
                 <div className="my-booking-card-main">
-
                   <div className="my-booking-service-icon">
                     <Wrench size={23} />
                   </div>
@@ -190,10 +151,7 @@ function Booking() {
                   <div className="my-booking-information">
                     <div className="my-booking-title-row">
                       <h3>{b.serviceName}</h3>
-
-                      <span
-                        className={`status-badge ${statusClass(b.status)}`}
-                      >
+                      <span className={`status-badge ${statusClass(b.status)}`}>
                         {b.status || "Pending"}
                       </span>
                     </div>
@@ -203,7 +161,6 @@ function Booking() {
                     </p>
 
                     <div className="my-booking-meta">
-
                       <span>
                         <Car size={14} />
                         {b.vehicleLabel || b.vehicleId}
@@ -211,28 +168,26 @@ function Booking() {
 
                       <span>
                         <Calendar size={14} />
-                        {b.bookingDate}
+                        Requested: {b.requestedDate} at {b.requestedTime}
                       </span>
 
-                      <span>
-                        <Clock size={14} />
-                        {b.bookingTime}
-                      </span>
-
+                      {b.status === "Confirmed" && (
+                        <span style={{ color: "#42C98A", fontWeight: "bold" }}>
+                          <Clock size={14} />
+                          Confirmed Time: {b.confirmedTime}
+                        </span>
+                      )}
                     </div>
                   </div>
-
                 </div>
 
                 <div className="my-booking-card-arrow">
                   <ChevronRight size={20} />
                 </div>
-
               </div>
             ))}
           </div>
         )}
-
       </div>
     </DashboardLayout>
   );
