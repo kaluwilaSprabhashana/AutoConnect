@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -71,24 +70,43 @@ function Services() {
   const [userLocation, setUserLocation] = useState(null);
 
   useEffect(() => {
-    async function fetchServices() {
+    async function fetchStationServices() {
       try {
-        const snapshot = await getDocs(collection(db, "services"));
+        // Fetch all service stations
+        const snapshot = await getDocs(collection(db, "serviceStations"));
+        
+        let allServices = [];
 
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        // Loop through each station and extract their services array
+        snapshot.forEach((doc) => {
+          const stationData = doc.data();
+          const stationServices = stationData.services || [];
 
-        setServices(data);
+          // Add station details to each service so owners can see who is offering it
+          const servicesWithStationInfo = stationServices.map((srv) => ({
+            id: `${doc.id}-${srv.id}`, // Unique ID for React lists
+            stationId: doc.id,           // Station's Firestore ID
+            serviceId: srv.id,           // Service's ID
+            ...srv,
+            providerName: stationData.companyName || "Unknown Station",
+            location: stationData.address || "Location not set",
+            // If the station saves lat/lng later, you can add them here:
+            lat: stationData.lat || null,
+            lng: stationData.lng || null,
+          }));
+
+          allServices = [...allServices, ...servicesWithStationInfo];
+        });
+
+        setServices(allServices);
       } catch (error) {
-        console.error("Error fetching services:", error);
+        console.error("Error fetching station services:", error);
       } finally {
         setLoading(false);
       }
     }
 
-    fetchServices();
+    fetchStationServices();
   }, []);
 
   // Real GPS Location logic
@@ -119,7 +137,7 @@ function Services() {
   // Filter by Search & Category
   let filtered = services.filter((s) => {
     const matchesSearch =
-      s.serviceName?.toLowerCase().includes(search.toLowerCase()) ||
+      s.title?.toLowerCase().includes(search.toLowerCase()) || // Using title instead of serviceName
       s.providerName?.toLowerCase().includes(search.toLowerCase());
 
     const matchesCategory =
@@ -378,7 +396,8 @@ function Services() {
                   {/* Card Content */}
                   <div className="service-card-content">
 
-                    <h3>{service.serviceName}</h3>
+                    {/* Uses 'title' from the StationServices form */}
+                    <h3>{service.title}</h3>
 
                     <p className="service-provider">
                       <span className="provider-dot"></span>
@@ -424,13 +443,14 @@ function Services() {
                       <span>Starting from</span>
 
                       <strong>
-                        Rs. {service.price?.toLocaleString()}
+                        Rs. {Number(service.price)?.toLocaleString()}
                       </strong>
                     </div>
 
+                    {/* Passes BOTH stationId AND serviceId so the next page can read them perfectly */}
                     <button
                       className="ac-btn ac-btn-primary service-book-btn"
-                      onClick={() => navigate(`/services/${service.id}`)}
+                      onClick={() => navigate(`/services/${service.stationId}/${service.serviceId}`)}
                     >
                       View & Book
                       <ArrowUpRight size={16} />

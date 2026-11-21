@@ -16,8 +16,9 @@ import MechanicDashboard from "./pages/MechanicDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmergencyHistory from "./pages/EmergencyHistory";
 import EmergencyTracking from "./pages/EmergencyTracking";
-import OwnerHistory from "./pages/OwnerHistory";
-import OwnerProfile from "./pages/OwnerProfile";
+
+// Import for the new Station Dashboard
+import StationDashboard from "./pages/StationDashboard";
 
 function App() {
   return (
@@ -28,7 +29,6 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
-        <Route path="/owner-profile" element={<OwnerProfile />} />
 
         {/* Vehicle management (Asma) */}
         <Route path="/vehicles" element={<Vehicles />} />
@@ -43,10 +43,12 @@ function App() {
         <Route path="/emergency" element={<Emergency />} />
         <Route path="/emergency-history" element={<EmergencyHistory />} />
         <Route path="/emergency/:id" element={<EmergencyTracking />} />
-        <Route path="/owner-history" element={<OwnerHistory />} />
 
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        
+        {/* Station Dashboard Route */}
+        <Route path="/station-dashboard" element={<StationDashboard />} />
       </Routes>
     </BrowserRouter>
   );
