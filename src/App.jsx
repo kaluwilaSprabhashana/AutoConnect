@@ -68,6 +68,7 @@ function App() {
         {/* Dashboards */}
         <Route path="/mechanic-dashboard" element={<MechanicDashboard />} />
         <Route path="/station-dashboard" element={<StationDashboard />} />
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
 
         {/* Admin Section */}
         <Route path="/admin-login" element={<AdminLogin />} />
