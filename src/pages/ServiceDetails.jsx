@@ -79,6 +79,7 @@ function ServiceDetails() {
               id: serviceId,
               providerName: stationData.companyName,
               location: stationData.address,
+              isVerified: stationData.verificationStatus === "verified",
             });
           } else {
             setError("Service not found.");
@@ -324,6 +325,23 @@ function ServiceDetails() {
                   <div>
                     <span>Service Provider</span>
                     <strong>{service.providerName}</strong>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: "fit-content",
+                        marginTop: 4,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: service.isVerified
+                          ? "rgba(66, 201, 138, 0.14)"
+                          : "rgba(232, 182, 90, 0.14)",
+                        color: service.isVerified ? "#42C98A" : "#E8B65A",
+                      }}
+                    >
+                      {service.isVerified ? "✓ Verified Station" : "Not Verified"}
+                    </span>         
                   </div>
                 </div>
 

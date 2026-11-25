@@ -98,6 +98,35 @@ function EmergencyTracking() {
                 <CheckCircle size={16} />
                 <div>
                   <strong>{req.mechanicName} accepted your request</strong>
+                  {mechanic?.verificationStatus === "verified" ? (
+                    <span
+                      style={{
+                        marginLeft: 8,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: "rgba(66, 201, 138, 0.18)",
+                        color: "#42C98A",
+                      }}
+                    >
+                      ✓ Verified Mechanic
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        marginLeft: 8,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: "rgba(232, 182, 90, 0.18)",
+                        color: "#E8B65A",
+                      }}
+                    >
+                      Unverified
+                    </span>
+                  )}
                   {mechanic?.fullName && <span> · {mechanic.fullName}</span>}
                   {mechanic?.phone && (
                     <>

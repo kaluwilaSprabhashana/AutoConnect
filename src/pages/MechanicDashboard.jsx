@@ -36,6 +36,7 @@ import MechanicAvailability from "../components/mechanic/MechanicAvailability";
 import MapView from "../components/MapView";
 import "./MechanicDashboard.css";
 import TopbarProfile from "../components/TopbarProfile";
+import VerificationBanner from "../components/VerificationBanner";
 
 // Haversine — distance in KM between two GPS points
 function distanceKm(a, b) {
@@ -330,6 +331,8 @@ function MechanicDashboard() {
             onNavigate={setActivePage} 
           />
         </div>
+        {/*banner verification*/}
+        {user && <VerificationBanner uid={user.uid} collectionName="mechanics" />}
 
         {/* ================= OVERVIEW ================= */}
         {activePage === "Overview" && (

@@ -18,6 +18,7 @@ import StationServices from "../components/station/StationServices";
 import StationAvailability from "../components/station/StationAvailability";
 import TopbarProfile from "../components/TopbarProfile";
 import "./StationDashboard.css";
+import VerificationBanner from "../components/VerificationBanner";
 
 function StationDashboard() {
   const [activePage, setActivePage] = useState("Overview");
@@ -140,6 +141,9 @@ function StationDashboard() {
             onNavigate={setActivePage} // 👈 Passes the tab state to the Topbar
           />
         </div>
+
+        {/* Verification Banner */}
+        {user && <VerificationBanner uid={user.uid} collectionName="serviceStations" />}
 
         {activePage === "Overview" && (
           <>

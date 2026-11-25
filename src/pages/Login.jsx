@@ -10,10 +10,11 @@ import {
   ShieldCheck,
   ArrowLeft
 } from "lucide-react";
-
 import {
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  signOut
 } from "firebase/auth";
+
 
 import {
   doc,
@@ -33,51 +34,65 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+      e.preventDefault();
+      setError("");
+      setLoading(true);
 
-    try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      try {
+        const userCredential = await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
 
-      const user = userCredential.user;
+        const user = userCredential.user;
+        const userDoc = await getDoc(doc(db, "users", user.uid));
 
-      const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (!userDoc.exists()) {
+          await signOut(auth);
+          setError("User information could not be found.");
+          return;
+        }
 
-      if (!userDoc.exists()) {
-        setError("User information could not be found.");
+        const userData = userDoc.data();
+
+        // Block disabled accounts
+        if (userData.accountStatus === "disabled") {
+          await signOut(auth);
+          setError("Your account has been disabled. Please contact an administrator.");
+          return;
+        }
+
+        // Redirect based on role
+        if (userData.role === "owner") {
+          navigate("/owner-dashboard");
+        } else if (userData.role === "mechanic") {
+          navigate("/mechanic-dashboard");
+        } else if (userData.role === "admin") {
+          navigate("/admin-dashboard");
+        } else if (userData.role === "company" || userData.role === "station") {
+          navigate("/station-dashboard");
+        } else {
+          await signOut(auth);
+          setError("Your account role is not recognized.");
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        if (
+          err.code === "auth/invalid-credential" ||
+          err.code === "auth/user-not-found" ||
+          err.code === "auth/wrong-password"
+        ) {
+          setError("Invalid email or password. Please try again.");
+        } else if (err.code === "auth/too-many-requests") {
+          setError("Too many failed attempts. Please try again later.");
+        } else {
+          setError("Unable to sign in right now. Please try again.");
+        }
+      } finally {
         setLoading(false);
-        return;
       }
-
-      const userData = userDoc.data();
-
-      // ==========================================
-      // REDIRECT LOGIC BASED ON ROLE
-      // ==========================================
-      if (userData.role === "owner") {
-        navigate("/owner-dashboard");
-      } else if (userData.role === "mechanic") {
-        navigate("/mechanic-dashboard");
-      } else if (userData.role === "admin") {
-        navigate("/admin-dashboard");
-      } else if (userData.role === "company" || userData.role === "station") {
-        // CHANGED: Pointing to the StationDashboard route
-        navigate("/station-dashboard"); 
-      } else {
-        setError("Your account role is not recognized.");
-      }
-
-    } catch (err) {
-      setError("Invalid email or password. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
   return (
     <div className="login-page">

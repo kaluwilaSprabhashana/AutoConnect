@@ -81,6 +81,7 @@ function Services() {
         snapshot.forEach((doc) => {
           const stationData = doc.data();
           const stationServices = stationData.services || [];
+          const isVerified = stationData.verificationStatus === "verified";
 
           // Add station details to each service so owners can see who is offering it
           const servicesWithStationInfo = stationServices.map((srv) => ({
@@ -93,6 +94,7 @@ function Services() {
             // If the station saves lat/lng later, you can add them here:
             lat: stationData.lat || null,
             lng: stationData.lng || null,
+            isVerified,
           }));
 
           allServices = [...allServices, ...servicesWithStationInfo];
@@ -403,7 +405,26 @@ function Services() {
                       <span className="provider-dot"></span>
                       {service.providerName}
                     </p>
+<span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        marginTop: 6,
+                        padding: "3px 9px",
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: service.isVerified
+                          ? "rgba(66, 201, 138, 0.14)"
+                          : "rgba(232, 182, 90, 0.14)",
+                        color: service.isVerified ? "#42C98A" : "#E8B65A",
+                      }}
+                    >
+                      {service.isVerified ? "✓ Verified Station" : "Not Verified"}
+                    </span>
 
+                    
                     <p className="service-desc ac-muted">
                       {service.description}
                     </p>
