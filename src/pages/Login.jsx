@@ -69,7 +69,7 @@ function Login() {
         } else if (userData.role === "mechanic") {
           navigate("/mechanic-dashboard");
         } else if (userData.role === "admin") {
-          navigate("/admin-dashboard");
+          navigate("/admin-login");
         } else if (userData.role === "company" || userData.role === "station") {
           navigate("/station-dashboard");
         } else {
