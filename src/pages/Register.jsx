@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   CarFront,
   User,
@@ -19,15 +19,51 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 import "./Register.css";
 
+const REGISTER_CONTENT = {
+  vehicles: {
+    label: "VEHICLE MANAGEMENT",
+    title: "Manage Your Vehicles",
+    subtitle: "Create a Vehicle Owner account to register your vehicles and track service history.",
+    defaultRole: "owner",
+  },
+  bookings: {
+    label: "SERVICE BOOKINGS",
+    title: "Book Vehicle Services",
+    subtitle: "Create an account to browse nearby service stations and schedule appointments.",
+    defaultRole: "owner",
+  },
+  emergency: {
+    label: "ROADSIDE ASSISTANCE",
+    title: "Get Emergency Help",
+    subtitle: "Register now to request fast roadside assistance and live mechanic tracking.",
+    defaultRole: "owner",
+  },
+  mechanics: {
+    label: "CONNECT WITH MECHANICS",
+    title: "Find Trusted Mechanics",
+    subtitle: "Sign up to connect with verified mechanics and automotive service providers.",
+    defaultRole: "owner", // change to "mechanic" if you want this button for mechanic signups
+  },
+  default: {
+    label: "CREATE YOUR ACCOUNT",
+    title: "Get Started",
+    subtitle: "Fill in your details to join AutoConnect.",
+    defaultRole: "owner",
+  },
+};
+
 function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get("from");
+  const pageContent = REGISTER_CONTENT[from] || REGISTER_CONTENT.default;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("owner");
+  const [role, setRole] = useState("pageContent.defaultRole");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -166,14 +202,12 @@ function Register() {
 
           <div className="register-heading">
             <span className="register-small-label">
-              CREATE YOUR ACCOUNT
+              {pageContent.label}
             </span>
 
-            <h2>Get Started</h2>
+            <h2>{pageContent.title}</h2>
 
-            <p>
-              Fill in your details to join AutoConnect.
-            </p>
+            <p>{pageContent.subtitle}</p>
           </div>
 
           <form onSubmit={handleRegister} className="register-form">

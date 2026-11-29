@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import { Phone } from "lucide-react";
 import {
   ArrowRight,
   CarFront,
@@ -12,6 +13,14 @@ import {
   CalendarCheck
 } from "lucide-react";
 import "./Home.css";
+
+const CONTACT_NUMBERS = [
+  { name: "Kaluwila S Prabhashana", number: "+94 75 490 5208" },
+  { name: "Asma Ayman", number: "+94 72 400 7175" },
+  { name: "Janaka N Rathnayaka", number: "+94 78 420 5507" },
+  { name: "Kasun Sampath", number: "+94 76 050 0073" },
+  { name: "Asra Najmudeen", number: "+94 78 741 9112" },
+];
 
 function Home() {
   return (
@@ -63,11 +72,11 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/services" className="hero-primary-btn">
+            <Link to="/register?from=bookings" className="hero-primary-btn">
               Explore Services <ArrowRight size={18} />
             </Link>
 
-            <Link to="/login" className="hero-emergency-btn">
+            <Link to="/register?from=emergency" className="hero-emergency-btn">
               <LifeBuoy size={18} /> Emergency Help
             </Link>
           </div>
@@ -102,7 +111,7 @@ function Home() {
               Keep your vehicle details and service history organized
               in one place.
             </p>
-            <Link to="/vehicles">Explore <ArrowRight size={16} /></Link>
+            <Link to="/register?from=vehicles">Explore <ArrowRight size={16} /></Link>
           </div>
 
           <div className="feature-card">
@@ -112,7 +121,7 @@ function Home() {
               Find suitable service providers and book appointments
               with ease.
             </p>
-            <Link to="/services">Explore <ArrowRight size={16} /></Link>
+            <Link to="/register?from=bookings">Explore <ArrowRight size={16} /></Link>
           </div>
 
           <div className="feature-card">
@@ -122,7 +131,7 @@ function Home() {
               Request roadside assistance when unexpected vehicle
               problems occur.
             </p>
-            <Link to="/emergency">Get Help <ArrowRight size={16} /></Link>
+            <Link to="/register?from=emergency">Get Help <ArrowRight size={16} /></Link>
           </div>
 
           <div className="feature-card">
@@ -132,7 +141,7 @@ function Home() {
               Connect with mechanics and vehicle service providers
               for your requirements.
             </p>
-            <Link to="/services">Find Services <ArrowRight size={16} /></Link>
+            <Link to="/register?from=mechanics">Find Services <ArrowRight size={16} /></Link>
           </div>
         </div>
       </section>
@@ -171,6 +180,33 @@ function Home() {
         <Link to="/register" className="hero-primary-btn">
           Create Account <ArrowRight size={18} />
         </Link>
+      </section>
+
+{/*CONTACT DETAILS*/}
+      <section className="contact-section" id="contact">
+        <div className="contact-header">
+          <span className="contact-label">GET IN TOUCH</span>
+          <h2>Contact Details</h2>
+          <p>Reach out to our team anytime for bookings, support, or roadside assistance.</p>
+        </div>
+
+        <div className="contact-grid">
+          {CONTACT_NUMBERS.map((item, index) => (
+            <a
+              key={index}
+              href={`tel:${item.number.replace(/\s+/g, "")}`}
+              className="contact-card"
+            >
+              <div className="contact-icon">
+                <Phone size={20} />
+              </div>
+              <div className="contact-info">
+                <span className="contact-role">{item.label}</span>
+                <strong className="contact-number">{item.number}</strong>
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
 
       {/* Footer */}
