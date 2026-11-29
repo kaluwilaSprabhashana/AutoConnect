@@ -7,7 +7,7 @@ import {
 } from "firebase/firestore";
 import {
   MapPin, CheckCircle, LifeBuoy, CalendarCheck, Clock,
-  Building2, Wrench, CalendarDays
+  Building2, Wrench, CalendarDays, Menu, X
 } from "lucide-react";
 
 import { auth, db } from "../firebase/config";
@@ -17,11 +17,12 @@ import CompanyProfile from "../components/station/CompanyProfile";
 import StationServices from "../components/station/StationServices";
 import StationAvailability from "../components/station/StationAvailability";
 import TopbarProfile from "../components/TopbarProfile";
-import "./StationDashboard.css";
 import VerificationBanner from "../components/VerificationBanner";
+import "./StationDashboard.css";
 
 function StationDashboard() {
   const [activePage, setActivePage] = useState("Overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const navigate = useNavigate();
 
   const user = useCurrentUser();
@@ -126,20 +127,39 @@ function StationDashboard() {
 
   return (
     <div className="station-dashboard">
-      <StationSidebar activePage={activePage} setActivePage={setActivePage} onLogout={handleLogout} />
+      <StationSidebar 
+        activePage={activePage} 
+        setActivePage={setActivePage} 
+        onLogout={handleLogout} 
+        isOpen={mobileMenuOpen} 
+        onClose={() => setMobileMenuOpen(false)} 
+      />
 
       <main className="station-main">
         <div className="station-topbar">
-          <div>
-            <h1>{activePage}</h1>
-            <p>Welcome to your AutoConnect Station Portal.</p>
+          {/* LEFT: Hamburger + Title */}
+          <div className="topbar-left-group">
+            <button 
+              className="station-mobile-toggle" 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            <div>
+              <h1>{activePage}</h1>
+              <p>Welcome to your AutoConnect Station Portal.</p>
+            </div>
           </div>
-          <TopbarProfile 
-            userName="Station Account" 
-            userRole="Service Station" 
-            menuItems={topbarItems} 
-            onNavigate={setActivePage} // 👈 Passes the tab state to the Topbar
-          />
+          
+          {/* RIGHT: Profile */}
+          <div className="topbar-right-group">
+            <TopbarProfile 
+              userName="Station Account" 
+              userRole="Service Station" 
+              menuItems={topbarItems} 
+              onNavigate={setActivePage} 
+            />
+          </div>
         </div>
 
         {/* Verification Banner */}

@@ -24,7 +24,9 @@ import {
   User,
   Wrench,
   BriefcaseBusiness,
-  Clock
+  Clock,
+  Menu,
+  X,
 } from "lucide-react";
 
 import { auth, db } from "../firebase/config";
@@ -54,6 +56,7 @@ function distanceKm(a, b) {
 
 function MechanicDashboard() {
   const [activePage, setActivePage] = useState("Overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // Mobile menu state
   const navigate = useNavigate();
 
   const user = useCurrentUser();
@@ -314,24 +317,38 @@ function MechanicDashboard() {
         activePage={activePage}
         setActivePage={setActivePage}
         onLogout={handleLogout}
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
       />
 
       <main className="mechanic-main">
         <div className="mechanic-topbar">
-          <div>
-            <h1>{activePage}</h1>
-            <p>Welcome to your AutoConnect mechanic portal.</p>
+          {/* LEFT: Hamburger + Title */}
+          <div className="topbar-left-group">
+            <button 
+              className="mechanic-mobile-toggle" 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            <div>
+              <h1>{activePage}</h1>
+              <p>Welcome to your AutoConnect mechanic portal.</p>
+            </div>
           </div>
           
-          {/* UPDATED: Now passes menuItems and onNavigate */}
-          <TopbarProfile 
-            userName="My Account" 
-            userRole="Individual Mechanic" 
-            menuItems={topbarItems}
-            onNavigate={setActivePage} 
-          />
+          {/* RIGHT: Profile */}
+          <div className="topbar-right-group">
+            <TopbarProfile 
+              userName="My Account" 
+              userRole="Individual Mechanic" 
+              menuItems={topbarItems}
+              onNavigate={setActivePage} 
+            />
+          </div>
         </div>
-        {/*banner verification*/}
+
+        {/* Verification Banner */}
         {user && <VerificationBanner uid={user.uid} collectionName="mechanics" />}
 
         {/* ================= OVERVIEW ================= */}

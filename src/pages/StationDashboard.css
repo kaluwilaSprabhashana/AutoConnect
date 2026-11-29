@@ -131,3 +131,64 @@
   .station-stats { grid-template-columns: 1fr; }
   .station-dashboard { flex-direction: column; }
 }
+/* ============ RESPONSIVE TOPBAR ============ */
+.station-mobile-toggle {
+  display: none;
+}
+
+.topbar-left-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .station-main {
+    padding: 24px;
+    padding-top: 24px;
+    width: 100%;
+  }
+
+  .station-mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #141D2A;
+    border: 1px solid #283447;
+    color: #B9D7FF;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .station-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .station-topbar h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+
+  .station-topbar p {
+    display: none; /* Hide subtitle on mobile */
+  }
+
+  .topbar-right-group {
+    flex-shrink: 0;
+  }
+
+  .topbar-user-info {
+    display: none; 
+  }
+  
+  .topbar-profile-btn {
+    padding: 6px; 
+  }
+}

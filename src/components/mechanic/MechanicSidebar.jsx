@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   LayoutDashboard,
   UserRound,
@@ -12,7 +13,7 @@ import {
 
 import "./MechanicSidebar.css";
 
-function MechanicSidebar({ activePage, setActivePage, onLogout }) {
+function MechanicSidebar({ activePage, setActivePage, onLogout, isOpen, onClose }) {
   const menuItems = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "My Profile", icon: UserRound },
@@ -24,39 +25,51 @@ function MechanicSidebar({ activePage, setActivePage, onLogout }) {
     { name: "Earnings", icon: Wallet },
   ];
 
+  const handleItemClick = (name) => {
+    setActivePage(name);
+    if (onClose) onClose(); // Close mobile menu on click
+  };
+
   return (
-    <aside className="mechanic-sidebar">
-      <div className="mechanic-sidebar-logo">
-        <h2>AutoConnect</h2>
-        <p>Mechanic Portal</p>
-      </div>
+    <>
+      {/* Dark overlay when menu is open on mobile */}
+      {isOpen && (
+        <div className="mechanic-mobile-overlay" onClick={onClose}></div>
+      )}
 
-      <nav className="mechanic-sidebar-menu">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
+      {/* Sidebar */}
+      <aside className={`mechanic-sidebar ${isOpen ? "mobile-open" : ""}`}>
+        <div className="mechanic-sidebar-logo">
+          <h2>AutoConnect</h2>
+          <p>Mechanic Portal</p>
+        </div>
 
-          return (
-            <button
-              key={item.name}
-              className={
-                activePage === item.name
-                  ? "mechanic-menu-item active"
-                  : "mechanic-menu-item"
-              }
-              onClick={() => setActivePage(item.name)}
-            >
-              <Icon size={20} />
-              <span>{item.name}</span>
-            </button>
-          );
-        })}
-      </nav>
+        <nav className="mechanic-sidebar-menu">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.name}
+                className={
+                  activePage === item.name
+                    ? "mechanic-menu-item active"
+                    : "mechanic-menu-item"
+                }
+                onClick={() => handleItemClick(item.name)}
+              >
+                <Icon size={20} />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-      <button className="mechanic-logout-button" onClick={onLogout}>
-        <LogOut size={20} />
-        <span>Logout</span>
-      </button>
-    </aside>
+        <button className="mechanic-logout-button" onClick={onLogout}>
+          <LogOut size={20} />
+          <span>Logout</span>
+        </button>
+      </aside>
+    </>
   );
 }
 

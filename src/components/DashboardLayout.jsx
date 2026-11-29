@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import "./DashboardLayout.css";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   CarFront,
   LayoutDashboard,
@@ -60,11 +60,15 @@ function DashboardLayout({
   userEmail = "",
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [bellOpen, setBellOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+
+  // NEW: mobile drawer
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const profileRef = useRef(null);
 
@@ -77,6 +81,29 @@ function DashboardLayout({
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
+
+  // NEW: close drawer on route change
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  // NEW: lock body scroll while the drawer is open
+  useEffect(() => {
+    document.body.style.overflow = sidebarOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [sidebarOpen]);
+
+  // NEW: ESC closes the drawer
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sidebarOpen]);
 
   const filteredSearch = useMemo(() => {
     const t = searchTerm.trim().toLowerCase();
@@ -126,8 +153,23 @@ function DashboardLayout({
         <span className="bg-glow bg-glow-c" />
       </div>
 
-      <aside className="sidebar">
-        <Link to="/" className="brand">
+      {/* NEW: backdrop behind the drawer */}
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close menu"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* NEW: sidebar-open class controls the slide */}
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+        <Link
+          to="/"
+          className="brand"
+          onClick={() => setSidebarOpen(false)}
+        >
           <span className="brand-icon">
             <CarFront size={23} />
           </span>
@@ -135,6 +177,16 @@ function DashboardLayout({
             AUTO<span className="brand-accent">CONNECT</span>
           </span>
         </Link>
+
+        {/* NEW: close (X) shown only on mobile */}
+        <button
+          type="button"
+          className="sidebar-close"
+          aria-label="Close menu"
+          onClick={() => setSidebarOpen(false)}
+        >
+          <X size={20} />
+        </button>
 
         <div className="sidebar-label">WORKSPACE</div>
 
@@ -149,6 +201,7 @@ function DashboardLayout({
                 className={({ isActive }) =>
                   isActive ? "nav-item active" : "nav-item"
                 }
+                onClick={() => setSidebarOpen(false)}
               >
                 <Icon size={19} />
                 <span>{item.label}</span>
@@ -173,7 +226,12 @@ function DashboardLayout({
       <main className="dashboard-main">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="mobile-menu" aria-label="Menu">
+            {/* NEW: hamburger actually opens the drawer */}
+            <button
+              className="mobile-menu"
+              aria-label="Open menu"
+              onClick={() => setSidebarOpen(true)}
+            >
               <Menu size={21} />
             </button>
 

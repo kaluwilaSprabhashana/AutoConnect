@@ -8,6 +8,8 @@
   padding: 25px 18px;
   box-sizing: border-box;
   border-right: 1px solid #283447;
+  transition: transform 0.3s ease;
+  z-index: 1000;
 }
 
 .mechanic-sidebar-logo {
@@ -81,4 +83,57 @@
 .mechanic-logout-button:hover {
   background-color: rgba(232, 117, 62, 0.12);
   color: #FF9A62;
+}
+
+/* Hide mobile elements on desktop by default */
+.mechanic-mobile-toggle {
+  display: none;
+}
+.mechanic-mobile-overlay {
+  display: none;
+}
+
+/* ============ MOBILE RESPONSIVENESS ============ */
+@media (max-width: 900px) {
+  /* Show the hamburger menu button */
+  .mechanic-mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1001;
+    background: #141D2A;
+    border: 1px solid #283447;
+    color: #B9D7FF;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Show the dark overlay */
+  .mechanic-mobile-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+  }
+
+  /* Hide the sidebar off-screen by default */
+  .mechanic-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%); /* Pushes it off screen */
+  }
+
+  /* Slide it in when the menu is open */
+  .mechanic-sidebar.mobile-open {
+    transform: translateX(0);
+  }
 }
