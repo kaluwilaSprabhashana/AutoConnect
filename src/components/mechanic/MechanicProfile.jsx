@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { db } from "../../firebase/config";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import {
@@ -23,6 +23,20 @@ const EMPTY_PROFILE = {
   location: "",
 };
 
+// NEW: phone validator — accepts 0771234567, +94771234567, 077-123-4567, +94 77 123 4567
+function validatePhone(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return "Phone number is required.";
+  const digits = trimmed.replace(/[\s\-().+]/g, "");
+  if (!/^\d+$/.test(digits)) {
+    return "Phone number can only contain digits, spaces, +, -, ( ).";
+  }
+  if (digits.length < 7 || digits.length > 15) {
+    return "Phone number must be 7–15 digits.";
+  }
+  return "";
+}
+
 function MechanicProfile() {
   const user = useCurrentUser();
   const ready = user !== undefined;
@@ -33,6 +47,9 @@ function MechanicProfile() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // NEW: per-field errors
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (!ready) return;
@@ -75,20 +92,83 @@ function MechanicProfile() {
     };
   }, [ready, user]);
 
+  // NEW: live validation
+  const liveErrors = useMemo(() => {
+    const errs = {};
+
+    if (!profile.fullName || !profile.fullName.trim()) {
+      errs.fullName = "Full name is required.";
+    } else if (profile.fullName.trim().length < 2) {
+      errs.fullName = "Full name must be at least 2 characters.";
+    } else if (profile.fullName.trim().length > 80) {
+      errs.fullName = "Full name must be under 80 characters.";
+    }
+
+    const phoneErr = validatePhone(profile.phone);
+    if (phoneErr) errs.phone = phoneErr;
+
+    if (profile.experience === "" || profile.experience === null) {
+      errs.experience = "Years of experience is required.";
+    } else {
+      const n = Number(profile.experience);
+      if (!Number.isFinite(n) || n < 0) {
+        errs.experience = "Experience must be 0 or more.";
+      } else if (n > 70) {
+        errs.experience = "Experience cannot exceed 70 years.";
+      }
+    }
+
+    if (!profile.location || !profile.location.trim()) {
+      errs.location = "Service location is required.";
+    } else if (profile.location.trim().length < 3) {
+      errs.location = "Location must be at least 3 characters.";
+    }
+
+    if (!profile.description || !profile.description.trim()) {
+      errs.description = "Professional description is required.";
+    } else if (profile.description.trim().length < 10) {
+      errs.description = "Description must be at least 10 characters.";
+    }
+
+    return errs;
+  }, [profile]);
+
+  const isFormValid = Object.keys(liveErrors).length === 0;
+
+  // NEW: set field + clear its error
+  const setField = (key, value) => {
+    setProfile((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => ({ ...prev, [key]: "" }));
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setProfile((prev) => ({ ...prev, [name]: value }));
+    setField(name, value);
+  };
+
+  const handleBlur = (key) => () => {
+    setFieldErrors((prev) => ({ ...prev, [key]: liveErrors[key] || "" }));
   };
 
   const handleEdit = () => setEditing(true);
 
   const handleCancel = () => {
     setProfile(savedProfile);
+    setFieldErrors({});
     setEditing(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // NEW: block on validation errors
+    if (!isFormValid) {
+      setFieldErrors(liveErrors);
+      const firstKey = Object.keys(liveErrors)[0];
+      const el = document.querySelector(`[name="${firstKey}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     try {
       if (!user) {
@@ -100,12 +180,12 @@ function MechanicProfile() {
 
       const payload = {
         userId: user.uid,
-        fullName: profile.fullName,
-        phone: profile.phone,
+        fullName: profile.fullName.trim(),
+        phone: profile.phone.trim(),
         experience:
           profile.experience === "" ? 0 : Number(profile.experience),
-        description: profile.description,
-        location: profile.location,
+        description: profile.description.trim(),
+        location: profile.location.trim(),
         updatedAt: serverTimestamp(),
       };
 
@@ -120,6 +200,7 @@ function MechanicProfile() {
       };
       setSavedProfile(next);
       setProfile(next);
+      setFieldErrors({});
       setEditing(false);
       alert("Mechanic profile saved successfully!");
     } catch (error) {
@@ -211,73 +292,104 @@ function MechanicProfile() {
               </div>
             </div>
           ) : (
-            <form className="mechanic-profile-form" onSubmit={handleSubmit}>
+            <form
+              className="mechanic-profile-form"
+              onSubmit={handleSubmit}
+              noValidate
+            >
               <div className="profile-form-group">
-                <label>Full Name</label>
+                <label>Full Name *</label>
                 <input
                   type="text"
                   name="fullName"
                   value={profile.fullName}
                   onChange={handleChange}
+                  onBlur={handleBlur("fullName")}
                   placeholder="Enter your full name"
-                  required
+                  maxLength={80}
+                  aria-invalid={!!fieldErrors.fullName}
                 />
+                {fieldErrors.fullName && (
+                  <span className="field-error">{fieldErrors.fullName}</span>
+                )}
               </div>
 
               <div className="profile-form-group">
-                <label>Phone Number</label>
+                <label>Phone Number *</label>
                 <input
                   type="tel"
                   name="phone"
                   value={profile.phone}
                   onChange={handleChange}
+                  onBlur={handleBlur("phone")}
                   placeholder="Enter your phone number"
-                  required
+                  maxLength={20}
+                  aria-invalid={!!fieldErrors.phone}
                 />
+                {fieldErrors.phone && (
+                  <span className="field-error">{fieldErrors.phone}</span>
+                )}
               </div>
 
               <div className="profile-form-group">
-                <label>Years of Experience</label>
+                <label>Years of Experience *</label>
                 <input
                   type="number"
                   name="experience"
                   value={profile.experience}
                   onChange={handleChange}
+                  onBlur={handleBlur("experience")}
                   placeholder="e.g. 5"
                   min="0"
-                  required
+                  max="70"
+                  aria-invalid={!!fieldErrors.experience}
                 />
+                {fieldErrors.experience && (
+                  <span className="field-error">{fieldErrors.experience}</span>
+                )}
               </div>
 
               <div className="profile-form-group">
-                <label>Service Location</label>
+                <label>Service Location *</label>
                 <input
                   type="text"
                   name="location"
                   value={profile.location}
                   onChange={handleChange}
+                  onBlur={handleBlur("location")}
                   placeholder="Enter your service location"
-                  required
+                  maxLength={120}
+                  aria-invalid={!!fieldErrors.location}
                 />
+                {fieldErrors.location && (
+                  <span className="field-error">{fieldErrors.location}</span>
+                )}
               </div>
 
               <div className="profile-form-group">
-                <label>Professional Description</label>
+                <label>Professional Description *</label>
                 <textarea
                   name="description"
                   value={profile.description}
                   onChange={handleChange}
+                  onBlur={handleBlur("description")}
                   placeholder="Tell customers about your experience and services..."
                   rows="5"
-                  required
+                  maxLength={1000}
+                  aria-invalid={!!fieldErrors.description}
                 />
+                {fieldErrors.description && (
+                  <span className="field-error">
+                    {fieldErrors.description}
+                  </span>
+                )}
               </div>
 
               <div className="profile-form-actions">
                 <button
                   type="submit"
                   className="profile-save-button"
-                  disabled={saving}
+                  disabled={saving || !isFormValid}
                 >
                   <Save size={16} /> {saving ? "Saving..." : "Save Profile"}
                 </button>

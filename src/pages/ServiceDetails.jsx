@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -36,9 +36,23 @@ const ownerNavigation = [
   { label: "Emergency Help", path: "/emergency", icon: "emergency" },
 ];
 
+// NEW: phone validator — accepts 0771234567, +94771234567, 077-123-4567, +94 77 123 4567
+function validatePhone(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return "Contact number is required.";
+  const digits = trimmed.replace(/[\s\-().+]/g, "");
+  if (!/^\d+$/.test(digits)) {
+    return "Phone number can only contain digits, spaces, +, -, ( ).";
+  }
+  if (digits.length < 7 || digits.length > 15) {
+    return "Phone number must be 7–15 digits.";
+  }
+  return "";
+}
+
 function ServiceDetails() {
   // 1. Read BOTH IDs from the URL
-  const { stationId, serviceId } = useParams(); 
+  const { stationId, serviceId } = useParams();
   const navigate = useNavigate();
 
   const [service, setService] = useState(null);
@@ -58,22 +72,24 @@ function ServiceDetails() {
     description: "",
   });
 
+  // NEW: per-field errors
+  const [fieldErrors, setFieldErrors] = useState({});
+
   // 1. Fetch the Station and Service details
   useEffect(() => {
     async function fetchService() {
       try {
-        // Fetch the Station document
         const stationRef = doc(db, "serviceStations", stationId);
         const stationSnap = await getDoc(stationRef);
 
         if (stationSnap.exists()) {
           const stationData = stationSnap.data();
-          
-          // Find the specific service inside the station's array
-          const foundService = (stationData.services || []).find(s => s.id === serviceId);
+
+          const foundService = (stationData.services || []).find(
+            (s) => s.id === serviceId
+          );
 
           if (foundService) {
-            // Merge the service data with the station's company info
             setService({
               ...foundService,
               id: serviceId,
@@ -138,17 +154,54 @@ function ServiceDetails() {
 
   const today = new Date().toISOString().split("T")[0];
 
+  // NEW: live validation — recomputed on every change
+  const liveErrors = useMemo(() => {
+    const errs = {};
+
+    if (!form.vehicleId) {
+      errs.vehicleId = "Please select a vehicle.";
+    }
+
+    const phoneErr = validatePhone(form.contactNumber);
+    if (phoneErr) errs.contactNumber = phoneErr;
+
+    if (!form.bookingDate) {
+      errs.bookingDate = "Please choose a preferred date.";
+    } else if (form.bookingDate < today) {
+      errs.bookingDate = "Date cannot be in the past.";
+    }
+
+    if (!form.bookingTime) {
+      errs.bookingTime = "Please choose a preferred time.";
+    }
+
+    return errs;
+  }, [form, today]);
+
+  const isFormValid = Object.keys(liveErrors).length === 0;
+
+  // NEW: clear error for a field when its value changes
+  const setField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => ({ ...prev, [key]: "" }));
+  };
+
+  const handleBlur = (key) => () => {
+    setFieldErrors((prev) => ({ ...prev, [key]: liveErrors[key] || "" }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (
-      !form.vehicleId ||
-      !form.contactNumber ||
-      !form.bookingDate ||
-      !form.bookingTime
-    ) {
-      setError("Please fill in all required fields.");
+    // NEW: block submit if anything is invalid
+    const found = liveErrors;
+    if (Object.keys(found).length > 0) {
+      setFieldErrors(found);
+      // scroll first invalid field into view
+      const firstKey = Object.keys(found)[0];
+      const el = document.querySelector(`[data-field="${firstKey}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
@@ -163,19 +216,19 @@ function ServiceDetails() {
 
       await addDoc(collection(db, "bookings"), {
         ownerId,
-        stationId, // Link booking to the station
+        stationId,
         vehicleId: form.vehicleId,
         vehicleLabel: selectedVehicle
           ? selectedVehicle.label
           : "Unknown Vehicle",
-        contactNumber: form.contactNumber,
+        contactNumber: form.contactNumber.trim(),
         serviceId: service.id,
-        serviceName: service.title, // station saves as 'title'
+        serviceName: service.title,
         providerName: service.providerName,
-        requestedDate: form.bookingDate, // Requested date
-        requestedTime: form.bookingTime, // Requested time
+        requestedDate: form.bookingDate,
+        requestedTime: form.bookingTime,
         description: form.description,
-        status: "Pending", // Station will manually update this to 'Confirmed'
+        status: "Pending",
         createdAt: serverTimestamp(),
       });
 
@@ -191,10 +244,7 @@ function ServiceDetails() {
   // Loading state
   if (loading) {
     return (
-      <DashboardLayout
-        title="Loading..."
-        navItems={ownerNavigation}
-      >
+      <DashboardLayout title="Loading..." navItems={ownerNavigation}>
         <div className="service-details-state">
           <div className="service-details-loader"></div>
           <h3>Loading service details</h3>
@@ -207,10 +257,7 @@ function ServiceDetails() {
   // Service not found state
   if (error && !service) {
     return (
-      <DashboardLayout
-        title="Service Not Found"
-        navItems={ownerNavigation}
-      >
+      <DashboardLayout title="Service Not Found" navItems={ownerNavigation}>
         <div className="service-details-state">
           <div className="service-state-icon">
             <Wrench size={30} />
@@ -228,17 +275,15 @@ function ServiceDetails() {
   // Booking success state
   if (submitted) {
     return (
-      <DashboardLayout
-        title="Booking Submitted"
-        navItems={ownerNavigation}
-      >
+      <DashboardLayout title="Booking Submitted" navItems={ownerNavigation}>
         <div className="service-details-state success-state">
           <div className="booking-success-icon">
             <CheckCircle size={42} />
           </div>
           <h2>Booking request sent!</h2>
           <p>
-            Your booking request has been submitted successfully. The station will assign a time slot.
+            Your booking request has been submitted successfully. The station
+            will assign a time slot.
           </p>
           <span className="success-redirect-text">
             Redirecting to your bookings...
@@ -255,7 +300,6 @@ function ServiceDetails() {
       navItems={ownerNavigation}
     >
       <div className="service-details-page">
-
         {/* Back navigation */}
         <button
           className="service-details-back"
@@ -273,9 +317,7 @@ function ServiceDetails() {
               SERVICE INFORMATION
             </span>
             <h1>Service Details</h1>
-            <p>
-              Review the service information and book an appointment.
-            </p>
+            <p>Review the service information and book an appointment.</p>
           </div>
 
           <div className="service-details-trust">
@@ -285,12 +327,9 @@ function ServiceDetails() {
         </div>
 
         <div className="service-detail-layout">
-
           {/* LEFT SIDE: Service Information */}
           <div className="service-detail-left">
-
             <div className="service-detail-card ac-card">
-
               <div className="service-detail-top">
                 <div className="service-detail-main-icon">
                   <Wrench size={30} />
@@ -317,7 +356,6 @@ function ServiceDetails() {
               <div className="service-detail-divider"></div>
 
               <div className="service-detail-info-grid">
-
                 <div className="service-info-item">
                   <div className="service-info-icon">
                     <Wrench size={17} />
@@ -340,8 +378,10 @@ function ServiceDetails() {
                         color: service.isVerified ? "#42C98A" : "#E8B65A",
                       }}
                     >
-                      {service.isVerified ? "✓ Verified Station" : "Not Verified"}
-                    </span>         
+                      {service.isVerified
+                        ? "✓ Verified Station"
+                        : "Not Verified"}
+                    </span>
                   </div>
                 </div>
 
@@ -374,7 +414,6 @@ function ServiceDetails() {
                     <strong>{service.category}</strong>
                   </div>
                 </div>
-
               </div>
 
               <div className="service-detail-price-panel">
@@ -397,19 +436,19 @@ function ServiceDetails() {
               <div>
                 <strong>Before you book</strong>
                 <p>
-                  Select your vehicle and provide your preferred date
-                  and time. The service provider will receive your
-                  booking request and confirm your slot.
+                  Select your vehicle and provide your preferred date and
+                  time. The service provider will receive your booking request
+                  and confirm your slot.
                 </p>
               </div>
             </div>
-
           </div>
 
           {/* RIGHT SIDE: Booking Form */}
           <form
             className="service-booking-card ac-card"
             onSubmit={handleSubmit}
+            noValidate
           >
             <div className="booking-form-heading">
               <div className="booking-form-icon">
@@ -423,14 +462,10 @@ function ServiceDetails() {
               </div>
             </div>
 
-            {error && (
-              <div className="booking-form-error">
-                {error}
-              </div>
-            )}
+            {error && <div className="booking-form-error">{error}</div>}
 
             {/* Vehicle selection */}
-            <label className="booking-field">
+            <label className="booking-field" data-field="vehicleId">
               <span className="booking-field-label">
                 <Car size={15} />
                 Select Vehicle
@@ -440,13 +475,10 @@ function ServiceDetails() {
               <div className="booking-select-wrapper">
                 <select
                   value={form.vehicleId}
-                  onChange={(e) =>
-                    setForm({ ...form, vehicleId: e.target.value })
-                  }
-                  required
-                  disabled={
-                    loadingVehicles || userVehicles.length === 0
-                  }
+                  onChange={(e) => setField("vehicleId", e.target.value)}
+                  onBlur={handleBlur("vehicleId")}
+                  disabled={loadingVehicles || userVehicles.length === 0}
+                  aria-invalid={!!fieldErrors.vehicleId}
                 >
                   <option value="" disabled>
                     {loadingVehicles
@@ -464,19 +496,22 @@ function ServiceDetails() {
                 <ChevronDown size={17} />
               </div>
 
+              {fieldErrors.vehicleId && (
+                <span className="booking-field-note vehicle-warning">
+                  {fieldErrors.vehicleId}
+                </span>
+              )}
+
               {!loadingVehicles && userVehicles.length === 0 && (
                 <span className="booking-field-note vehicle-warning">
-                  No vehicles found.{" "}
-                  <Link to="/add-vehicle">
-                    Add a vehicle
-                  </Link>{" "}
+                  No vehicles found. <Link to="/add-vehicle">Add a vehicle</Link>{" "}
                   to continue.
                 </span>
               )}
             </label>
 
             {/* Contact number */}
-            <label className="booking-field">
+            <label className="booking-field" data-field="contactNumber">
               <span className="booking-field-label">
                 <Phone size={15} />
                 Contact Number
@@ -487,20 +522,22 @@ function ServiceDetails() {
                 type="tel"
                 placeholder="e.g. 077 123 4567"
                 value={form.contactNumber}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    contactNumber: e.target.value,
-                  })
-                }
-                required
+                onChange={(e) => setField("contactNumber", e.target.value)}
+                onBlur={handleBlur("contactNumber")}
+                maxLength={20}
+                aria-invalid={!!fieldErrors.contactNumber}
               />
+
+              {fieldErrors.contactNumber && (
+                <span className="booking-field-note vehicle-warning">
+                  {fieldErrors.contactNumber}
+                </span>
+              )}
             </label>
 
             {/* Date and time */}
             <div className="booking-date-time-grid">
-
-              <label className="booking-field">
+              <label className="booking-field" data-field="bookingDate">
                 <span className="booking-field-label">
                   <CalendarDays size={15} />
                   Preferred Date
@@ -511,17 +548,19 @@ function ServiceDetails() {
                   type="date"
                   min={today}
                   value={form.bookingDate}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      bookingDate: e.target.value,
-                    })
-                  }
-                  required
+                  onChange={(e) => setField("bookingDate", e.target.value)}
+                  onBlur={handleBlur("bookingDate")}
+                  aria-invalid={!!fieldErrors.bookingDate}
                 />
+
+                {fieldErrors.bookingDate && (
+                  <span className="booking-field-note vehicle-warning">
+                    {fieldErrors.bookingDate}
+                  </span>
+                )}
               </label>
 
-              <label className="booking-field">
+              <label className="booking-field" data-field="bookingTime">
                 <span className="booking-field-label">
                   <Clock size={15} />
                   Preferred Time
@@ -531,16 +570,17 @@ function ServiceDetails() {
                 <input
                   type="time"
                   value={form.bookingTime}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      bookingTime: e.target.value,
-                    })
-                  }
-                  required
+                  onChange={(e) => setField("bookingTime", e.target.value)}
+                  onBlur={handleBlur("bookingTime")}
+                  aria-invalid={!!fieldErrors.bookingTime}
                 />
-              </label>
 
+                {fieldErrors.bookingTime && (
+                  <span className="booking-field-note vehicle-warning">
+                    {fieldErrors.bookingTime}
+                  </span>
+                )}
+              </label>
             </div>
 
             <div className="booking-estimated-time">
@@ -558,13 +598,9 @@ function ServiceDetails() {
               <textarea
                 rows={4}
                 value={form.description}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    description: e.target.value,
-                  })
-                }
+                onChange={(e) => setField("description", e.target.value)}
                 placeholder="Describe any specific issue or request..."
+                maxLength={500}
               />
             </label>
 
@@ -572,7 +608,7 @@ function ServiceDetails() {
             <button
               type="submit"
               className="service-confirm-booking"
-              disabled={submitting || userVehicles.length === 0}
+              disabled={submitting || userVehicles.length === 0 || !isFormValid}
             >
               {submitting ? (
                 <>
@@ -582,10 +618,7 @@ function ServiceDetails() {
               ) : (
                 <>
                   Confirm Booking
-                  <ArrowLeft
-                    size={17}
-                    className="booking-button-arrow"
-                  />
+                  <ArrowLeft size={17} className="booking-button-arrow" />
                 </>
               )}
             </button>
@@ -594,7 +627,6 @@ function ServiceDetails() {
               <ShieldCheck size={14} />
               Your booking request will be sent to the service provider.
             </p>
-
           </form>
         </div>
       </div>

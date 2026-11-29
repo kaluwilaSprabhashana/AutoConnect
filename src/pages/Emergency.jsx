@@ -43,6 +43,9 @@ function Emergency() {
   const [success, setSuccess] = useState(false);
   const [requestId, setRequestId] = useState("");
 
+  // NEW: phone validation error
+  const [phoneError, setPhoneError] = useState("");
+
   // Automatically ask for GPS when the page loads
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -95,6 +98,33 @@ function Emergency() {
     );
   };
 
+  // NEW: validates a phone number
+  // Accepts: 0771234567, +94771234567, 077-123-4567, +94 77 123 4567
+  const validatePhone = (value) => {
+    const trimmed = value.trim();
+    if (!trimmed) return "Contact number is required.";
+    // digits only (after removing spaces, dashes, parens, +)
+    const digits = trimmed.replace(/[\s\-().+]/g, "");
+    if (!/^\d+$/.test(digits)) {
+      return "Phone number can only contain digits, spaces, +, -, ( ).";
+    }
+    if (digits.length < 7 || digits.length > 15) {
+      return "Phone number must be 7–15 digits.";
+    }
+    return "";
+  };
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value;
+    setPhone(value);
+    // Clear error while typing
+    if (phoneError) setPhoneError("");
+  };
+
+  const handlePhoneBlur = () => {
+    setPhoneError(validatePhone(phone));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -109,6 +139,13 @@ function Emergency() {
 
     if (!coords) {
       setError("We need your location. Please allow location access or refresh.");
+      return;
+    }
+
+    // NEW: block submit if phone is invalid
+    const phoneErr = validatePhone(phone);
+    if (phoneErr) {
+      setPhoneError(phoneErr);
       return;
     }
 
@@ -153,6 +190,7 @@ function Emergency() {
       setDescription("");
       setVehicle("");
       setCoords(null);
+      setPhoneError("");
 
     } catch (err) {
       console.error("Emergency request error:", err);
@@ -413,10 +451,22 @@ function Emergency() {
                         type="tel"
                         placeholder="Enter your contact number"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        onChange={handlePhoneChange}
+                        onBlur={handlePhoneBlur}
+                        maxLength={20}
                         required
                       />
                     </div>
+
+                    {/* NEW: phone validation error */}
+                    {phoneError && (
+                      <span
+                        className="emergency-field-hint"
+                        style={{ color: "#F0A17B" }}
+                      >
+                        {phoneError}
+                      </span>
+                    )}
                   </div>
 
                   {/* Urgency */}
