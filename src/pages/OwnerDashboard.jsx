@@ -55,7 +55,7 @@ const OFFERS = [
     title: "20% Off Full Vehicle Service",
     station: "AutoCare Pro — Colombo 05",
     code: "AUTOCARE20",
-    validTill: "30 Nov 2026",
+    validTill: "30 Feb 2027",
     accent: "#42C98A",
   },
   {
@@ -63,7 +63,7 @@ const OFFERS = [
     title: "Free Oil Change on 3rd Visit",
     station: "SpeedFix Motors — Nugegoda",
     code: "SPEEDFIX3",
-    validTill: "15 Dec 2026",
+    validTill: "15 Feb 2027",
     accent: "#6F9FD8",
   },
   {
@@ -71,7 +71,7 @@ const OFFERS = [
     title: "15% Off Brake Service",
     station: "MotorLab — Kandy",
     code: "MOTORLAB15",
-    validTill: "10 Dec 2026",
+    validTill: "10 Feb 2027",
     accent: "#E8753E",
   },
   {
@@ -79,7 +79,7 @@ const OFFERS = [
     title: "Free AC Inspection",
     station: "CoolDrive Auto — Galle",
     code: "COOLDRIVE",
-    validTill: "25 Nov 2026",
+    validTill: "25 Feb 2027",
     accent: "#B9D7FF",
   },
 ];
